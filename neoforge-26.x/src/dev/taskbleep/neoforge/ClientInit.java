@@ -31,15 +31,14 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
-import org.lwjgl.glfw.GLFW;
 
 public final class ClientInit {
     public static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("taskbleep", "taskbleep"));
     public static final KeyMapping OPEN_CONFIG =
-            new KeyMapping("key.taskbleep.open_config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
+            new KeyMapping("key.taskbleep.open_config", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
     public static final KeyMapping TOGGLE =
-            new KeyMapping("key.taskbleep.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
+            new KeyMapping("key.taskbleep.toggle", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     private ClientInit() {}
 
@@ -82,6 +81,13 @@ public final class ClientInit {
             @Override public MutableComponent formatGray(MutableComponent c) { return c.withStyle(ChatFormatting.GRAY); }
             @Override public void addChatMessage(Minecraft mc, Component c) { mc.gui.getChat().addClientSystemMessage(c); }
             @Override public void actionBar(Minecraft mc, Component c) { mc.gui.setOverlayMessage(c, false); }
+            @Override public void flashWindow(Minecraft mc) {
+                try {
+                    Class.forName("org.lwjgl.glfw.GLFW")
+                            .getMethod("glfwRequestWindowAttention", long.class)
+                            .invoke(null, windowHandle(mc));
+                } catch (Throwable ignored) {}
+            }
         });
 
         container.registerExtensionPoint(IConfigScreenFactory.class,

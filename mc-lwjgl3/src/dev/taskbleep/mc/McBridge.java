@@ -50,4 +50,8 @@ public interface McBridge {
     void addChatMessage(Minecraft mc, Component c);
 
     void actionBar(Minecraft mc, Component c);
+
+    default void flashWindow(Minecraft mc) {
+        org.lwjgl.glfw.GLFW.glfwRequestWindowAttention(windowHandle(mc));
+    }
 }

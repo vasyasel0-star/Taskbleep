@@ -30,7 +30,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 public final class AlertHandler {
     public static final AlertHandler INSTANCE = new AlertHandler();
@@ -478,7 +477,7 @@ public final class AlertHandler {
 
         boolean focused = mc.isWindowActive();
         if (AlertConfig.flash && !focused) {
-            GLFW.glfwRequestWindowAttention(bridge.windowHandle(mc));
+            bridge.flashWindow(mc);
         }
         if (AlertConfig.sound) {
             playSound(AlertConfig.soundChoice, AlertConfig.soundVolume);

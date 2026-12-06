@@ -17,8 +17,9 @@ jobs:
             extra-java: 8
             gradle: '8.8'
           - target: forge-1.16.5
-            java: 8
-            gradle: '7.6.4'
+            java: 17
+            extra-java: 8
+            gradle: '8.8'
           - target: forge-1.18.2
             java: 17
             gradle: '8.8'
@@ -54,7 +55,7 @@ jobs:
             gradle: '9.4.0'
           - target: fabric-26.2
             java: 25
-            gradle: '9.4.0'
+            gradle: '9.6.0'
           - target: neoforge-26.3
             java: 25
             gradle: '9.6.0'
