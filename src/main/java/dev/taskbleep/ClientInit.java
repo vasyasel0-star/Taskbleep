@@ -32,7 +32,6 @@ public final class ClientInit {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener(ClientInit::onRegisterKeys);
         modBus.addListener(ClientInit::onConfigEvent);
-        modBus.addListener(CustomSounds::onAddPackFinders);
         CustomSounds.ensureFolder();
 
         MinecraftForge.EVENT_BUS.register(AlertHandler.INSTANCE);

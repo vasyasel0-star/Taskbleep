@@ -34,10 +34,21 @@ minecraft {
     }
 }
 
+repositories {
+    mavenCentral()
+}
+
+// Libraries copied into the mod jar (MP3 decoding: JLayer, LGPL).
+configurations {
+    embed
+    implementation.extendsFrom embed
+}
+
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    embed 'javazoom:jlayer:1.0.1'
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -62,6 +73,12 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }
+    } {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,

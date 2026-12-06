@@ -77,10 +77,10 @@
   "gui.taskbleep.mob_cd": "Same mob type",
   "gui.taskbleep.hint.mobs": "Alerts when a hostile mob (zombie, skeleton, creeper, any monster) enters the radius. The client only knows entities the server sends it, usually up to ~128 blocks and inside loaded chunks, so very large radii may not reach that far. Mobs that were already inside when you minimized the game do not alert.",
   "gui.taskbleep.custom_file": "File",
-  "gui.taskbleep.no_files": "No .ogg files yet",
+  "gui.taskbleep.no_files": "No sound files yet",
   "gui.taskbleep.open_folder": "Open folder",
-  "gui.taskbleep.reload_sounds": "Reload sounds (after adding files)",
-  "gui.taskbleep.hint.sound": "Drop .ogg files into the .minecraft/taskbleep folder, press \"Reload sounds\" (or F3+T), then set Sound = Custom file and pick the file.",
+  "gui.taskbleep.reload_sounds": "Rescan folder",
+  "gui.taskbleep.hint.sound": "Drop .ogg, .mp3 or .wav files into the .minecraft/taskbleep folder, press \"Rescan folder\", then set Sound = Custom file and pick the file. Long files are cut to 60 s.",
   "msg.taskbleep.mob_nearby": "%s came within %s blocks",
   "sound.taskbleep.xp_orb": "XP Orb",
   "sound.taskbleep.level_up": "Level Up",
@@ -90,5 +90,6 @@
   "sound.taskbleep.beacon": "Beacon",
   "sound.taskbleep.chime": "Amethyst",
   "sound.taskbleep.villager": "Villager",
-  "sound.taskbleep.custom": "Custom file"
+  "sound.taskbleep.custom": "Custom file",
+  "msg.taskbleep.decode_failed": "Could not read sound file %s (broken or unsupported format)"
 }

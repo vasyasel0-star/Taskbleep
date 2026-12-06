@@ -104,8 +104,8 @@ public final class AlertHandler {
     public static void playSound(SoundChoice choice, int volumePercent) {
         float vol = volumePercent / 100f;
         if (vol <= 0f) return;
-        SoundEvent ev = choice == SoundChoice.CUSTOM ? CustomSounds.event(AlertConfig.customSound) : choice.event();
-        if (ev == null) ev = SoundChoice.BELL.event(); // no custom file selected / not loaded yet
+        if (choice == SoundChoice.CUSTOM && CustomSounds.play(AlertConfig.customSound, volumePercent)) return;
+        SoundEvent ev = choice.event(); // CUSTOM without a usable file falls back to the bell
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ev, 1.0F, vol));
     }
 
@@ -117,6 +117,7 @@ public final class AlertHandler {
         Minecraft mc = Minecraft.getInstance();
 
         handleKeys(mc);
+        CustomSounds.tick();
 
         boolean focused = mc.isWindowActive();
         long now = System.currentTimeMillis();

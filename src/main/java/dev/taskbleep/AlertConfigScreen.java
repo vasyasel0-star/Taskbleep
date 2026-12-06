@@ -120,6 +120,7 @@ public class AlertConfigScreen extends Screen {
     }
 
     private void buildSound() {
+        CustomSounds.rescan();
         toggle(0, 0, "gui.taskbleep.sound", AlertConfig.sound, AlertConfig.SOUND::set);
 
         addRenderableWidget(CycleButton.<SoundChoice>builder(s -> Component.translatable(s.display))
@@ -156,8 +157,8 @@ public class AlertConfigScreen extends Screen {
         }).bounds(sx(1), sy(2), sw(1), 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("gui.taskbleep.reload_sounds"), b -> {
-            AlertConfig.save();
-            this.minecraft.reloadResourcePacks();
+            CustomSounds.rescan();
+            rebuildWidgets();
         }).bounds(sx(2), sy(3), sw(2), 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("gui.taskbleep.test"), b -> {

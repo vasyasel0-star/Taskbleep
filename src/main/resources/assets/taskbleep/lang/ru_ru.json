@@ -77,10 +77,10 @@
   "gui.taskbleep.mob_cd": "Тот же тип моба",
   "gui.taskbleep.hint.mobs": "Оповещение, когда враждебный моб (зомби, скелет, крипер, любой монстр) входит в радиус. Клиент знает только о тех существах, что присылает сервер (обычно до ~128 блоков и в загруженных чанках), поэтому очень большой радиус может не достать. Мобы, уже бывшие рядом в момент сворачивания игры, не вызывают оповещение.",
   "gui.taskbleep.custom_file": "Файл",
-  "gui.taskbleep.no_files": "Нет .ogg файлов",
+  "gui.taskbleep.no_files": "Нет звуковых файлов",
   "gui.taskbleep.open_folder": "Открыть папку",
-  "gui.taskbleep.reload_sounds": "Перезагрузить звуки (после добавления)",
-  "gui.taskbleep.hint.sound": "Положи .ogg файлы в папку .minecraft/taskbleep, нажми \"Перезагрузить звуки\" (или F3+T), затем выбери Звук = Свой файл и нужный файл.",
+  "gui.taskbleep.reload_sounds": "Обновить список файлов",
+  "gui.taskbleep.hint.sound": "Положи .ogg, .mp3 или .wav файлы в папку .minecraft/taskbleep, нажми \"Обновить список файлов\", затем выбери Звук = Свой файл и нужный файл. Длинные файлы обрезаются до 60 с.",
   "msg.taskbleep.mob_nearby": "%s подошёл ближе чем на %s бл.",
   "sound.taskbleep.xp_orb": "Сфера опыта",
   "sound.taskbleep.level_up": "Новый уровень",
@@ -90,5 +90,6 @@
   "sound.taskbleep.beacon": "Маяк",
   "sound.taskbleep.chime": "Аметист",
   "sound.taskbleep.villager": "Житель",
-  "sound.taskbleep.custom": "Свой файл"
+  "sound.taskbleep.custom": "Свой файл",
+  "msg.taskbleep.decode_failed": "Не удалось прочитать звуковой файл %s (повреждён или формат не поддерживается)"
 }

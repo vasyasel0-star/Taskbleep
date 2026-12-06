@@ -14,8 +14,8 @@ Works on any server, needs nothing on the server side, gives no gameplay advanta
 - When you return, a chat summary lists everything you missed
 
 ## Custom sound
-Drop `.ogg` (Ogg Vorbis) files into `.minecraft/taskbleep/` (the folder is created on first launch).
-Press F3+T or the *Reload sounds* button, then `Config -> Sound -> Sound = Custom file` and pick the file.
+Drop `.ogg`, `.mp3` or `.wav` files into `.minecraft/taskbleep/` (the folder is created on first launch).
+Press *Rescan folder*, then `Config -> Sound -> Sound = Custom file` and pick the file (no resource-pack reload needed; files are decoded and played by the mod itself, long files are cut to 60 s). MP3 decoding uses JLayer (LGPL), bundled in the jar.
 
 ## Settings
 `Mods -> Taskbleep -> Config` (tabs: General / Players / Mobs / Events / Whitelist / Sound),
