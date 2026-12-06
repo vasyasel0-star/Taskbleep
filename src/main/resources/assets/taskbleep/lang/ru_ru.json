@@ -2,13 +2,11 @@
   "key.categories.taskbleep": "Taskbleep",
   "key.taskbleep.open_config": "Открыть настройки Taskbleep",
   "key.taskbleep.toggle": "Вкл/выкл Taskbleep",
-
   "gui.taskbleep.title": "Taskbleep",
   "gui.taskbleep.tab.general": "Общие",
   "gui.taskbleep.tab.players": "Игроки",
   "gui.taskbleep.tab.events": "События",
   "gui.taskbleep.tab.whitelist": "Белый список",
-
   "gui.taskbleep.enabled": "Включён",
   "gui.taskbleep.flash": "Мигание иконки",
   "gui.taskbleep.sound": "Звук",
@@ -18,7 +16,6 @@
   "gui.taskbleep.alert_focused": "Оповещать и когда игра в фокусе",
   "gui.taskbleep.summary": "Сводка в чате при возвращении",
   "gui.taskbleep.test": "Тест (через 5 с - сворачивай игру!)",
-
   "gui.taskbleep.nearby": "Игроки рядом",
   "gui.taskbleep.radius": "Радиус",
   "gui.taskbleep.scan": "Проверка раз в",
@@ -27,7 +24,6 @@
   "gui.taskbleep.ignore_spec": "Игнор наблюдателей",
   "gui.taskbleep.ignore_team": "Игнор своей команды",
   "gui.taskbleep.hint.players": "Клиент видит только тех игроков, которых отправляет сервер (обычно в пределах дальности прорисовки, около 64 блоков). NPC - это игроки, которых нет в списке игроков (Tab). Чем реже проверка, тем меньше нагрузка на процессор.",
-
   "gui.taskbleep.mention": "Упоминание в чате",
   "gui.taskbleep.low_health": "Мало здоровья",
   "gui.taskbleep.low_health_thr": "Здоровье ниже",
@@ -39,20 +35,17 @@
   "gui.taskbleep.durability": "Прочность на исходе",
   "gui.taskbleep.durability_left": "Осталось",
   "gui.taskbleep.keywords": "Доп. слова для чата: слово1, слово2",
-
   "gui.taskbleep.wl_name": "Ник игрока",
   "gui.taskbleep.wl_add": "Добавить",
   "gui.taskbleep.wl_nearby": "Рядом",
   "gui.taskbleep.wl_more": "+ ещё %s (см. /taskbleep whitelist list)",
   "gui.taskbleep.wl_empty": "Белый список пуст. Игроки из него не вызывают оповещение о приближении.",
-
   "gui.taskbleep.unit.pct": "%",
   "gui.taskbleep.unit.sec": "с",
   "gui.taskbleep.unit.blocks": "бл.",
   "gui.taskbleep.unit.ticks": "тиков",
   "gui.taskbleep.unit.hp": "HP",
   "gui.taskbleep.unit.uses": "исп.",
-
   "msg.taskbleep.prefix": "[Taskbleep] ",
   "msg.taskbleep.enabled": "Оповещения включены",
   "msg.taskbleep.disabled": "Оповещения выключены",
@@ -76,5 +69,26 @@
   "msg.taskbleep.wl_list": "Белый список: %s",
   "msg.taskbleep.wl_empty": "Белый список пуст",
   "msg.taskbleep.wl_nearby": "Добавлено игроков рядом: %s",
-  "msg.taskbleep.wl_cleared": "Белый список очищен"
+  "msg.taskbleep.wl_cleared": "Белый список очищен",
+  "gui.taskbleep.tab.mobs": "Мобы",
+  "gui.taskbleep.tab.sound": "Звук",
+  "gui.taskbleep.mobs": "Враждебные мобы",
+  "gui.taskbleep.mob_radius": "Радиус",
+  "gui.taskbleep.mob_cd": "Тот же тип моба",
+  "gui.taskbleep.hint.mobs": "Оповещение, когда враждебный моб (зомби, скелет, крипер, любой монстр) входит в радиус. Клиент знает только о тех существах, что присылает сервер (обычно до ~128 блоков и в загруженных чанках), поэтому очень большой радиус может не достать. Мобы, уже бывшие рядом в момент сворачивания игры, не вызывают оповещение.",
+  "gui.taskbleep.custom_file": "Файл",
+  "gui.taskbleep.no_files": "Нет .ogg файлов",
+  "gui.taskbleep.open_folder": "Открыть папку",
+  "gui.taskbleep.reload_sounds": "Перезагрузить звуки (после добавления)",
+  "gui.taskbleep.hint.sound": "Положи .ogg файлы в папку .minecraft/taskbleep, нажми \"Перезагрузить звуки\" (или F3+T), затем выбери Звук = Свой файл и нужный файл.",
+  "msg.taskbleep.mob_nearby": "%s подошёл ближе чем на %s бл.",
+  "sound.taskbleep.xp_orb": "Сфера опыта",
+  "sound.taskbleep.level_up": "Новый уровень",
+  "sound.taskbleep.bell": "Колокол",
+  "sound.taskbleep.anvil": "Наковальня",
+  "sound.taskbleep.toast": "Достижение",
+  "sound.taskbleep.beacon": "Маяк",
+  "sound.taskbleep.chime": "Аметист",
+  "sound.taskbleep.villager": "Житель",
+  "sound.taskbleep.custom": "Свой файл"
 }

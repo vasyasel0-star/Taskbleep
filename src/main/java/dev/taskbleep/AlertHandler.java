@@ -19,6 +19,11 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -45,6 +50,8 @@ public final class AlertHandler {
     private final List<Component> missed = new ArrayList<>();
     private final Set<UUID> present = new HashSet<>();
     private final Map<UUID, Long> lastPlayerAlert = new HashMap<>();
+    private final Set<Integer> presentMobs = new HashSet<>();
+    private final Map<EntityType<?>, Long> lastMobAlert = new HashMap<>();
 
     private boolean wasFocused = true;
     private boolean primed = false;
@@ -97,7 +104,9 @@ public final class AlertHandler {
     public static void playSound(SoundChoice choice, int volumePercent) {
         float vol = volumePercent / 100f;
         if (vol <= 0f) return;
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(choice.event(), 1.0F, vol));
+        SoundEvent ev = choice == SoundChoice.CUSTOM ? CustomSounds.event(AlertConfig.customSound) : choice.event();
+        if (ev == null) ev = SoundChoice.BELL.event(); // no custom file selected / not loaded yet
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ev, 1.0F, vol));
     }
 
     // ------------------------------------------------------------------ events
@@ -186,6 +195,7 @@ public final class AlertHandler {
         resetState();
         missed.clear();
         lastPlayerAlert.clear();
+        lastMobAlert.clear();
     }
 
     // ------------------------------------------------------------------ logic
@@ -210,6 +220,7 @@ public final class AlertHandler {
     private void resetState() {
         primed = false;
         present.clear();
+        presentMobs.clear();
         lastHealth = -1f;
         wasDead = false;
         lowHealthLatched = false;
@@ -233,6 +244,12 @@ public final class AlertHandler {
         double r2 = r * r;
         for (Player o : level.players()) {
             if (o != self && self.distanceToSqr(o) <= r2) present.add(o.getUUID());
+        }
+        presentMobs.clear();
+        double mr = AlertConfig.mobRadius;
+        double mr2 = mr * mr;
+        for (Entity en : level.entitiesForRendering()) {
+            if (isHostile(en) && self.distanceToSqr(en) <= mr2) presentMobs.add(en.getId());
         }
         tickCounter = 0;
     }
@@ -270,6 +287,7 @@ public final class AlertHandler {
 
     private void scan(Minecraft mc, LocalPlayer self, ClientLevel level) {
         if (AlertConfig.nearby) scanPlayers(mc, self, level);
+        if (AlertConfig.mobs) scanMobs(mc, self, level);
 
         if (AlertConfig.invFull) {
             boolean full = isInventoryFull(self);
@@ -328,6 +346,39 @@ public final class AlertHandler {
 
         if (lastPlayerAlert.size() > 256) {
             lastPlayerAlert.values().removeIf(t -> now - t > 600_000L);
+        }
+    }
+
+    private static boolean isHostile(Entity e) {
+        return e instanceof Enemy && e instanceof LivingEntity le && le.isAlive();
+    }
+
+    private void scanMobs(Minecraft mc, LocalPlayer self, ClientLevel level) {
+        double r = AlertConfig.mobRadius;
+        double r2 = r * r;
+        long now = System.currentTimeMillis();
+        long cd = AlertConfig.mobCdSec * 1000L;
+        Set<Integer> current = new HashSet<>();
+
+        for (Entity en : level.entitiesForRendering()) {
+            if (!isHostile(en)) continue;
+            double d2 = self.distanceToSqr(en);
+            if (d2 > r2) continue;
+            int id = en.getId();
+            current.add(id);
+            if (presentMobs.contains(id)) continue;          // was already inside the radius
+            Long last = lastMobAlert.get(en.getType());
+            if (last != null && now - last < cd) continue;   // same mob type alerted recently
+            lastMobAlert.put(en.getType(), now);
+            alert(mc, Component.translatable("msg.taskbleep.mob_nearby",
+                    en.getName(), Math.round(Math.sqrt(d2))), false);
+        }
+
+        presentMobs.clear();
+        presentMobs.addAll(current);
+
+        if (lastMobAlert.size() > 128) {
+            lastMobAlert.values().removeIf(t -> now - t > 600_000L);
         }
     }
 

@@ -26,6 +26,11 @@ public final class AlertConfig {
     public static final ForgeConfigSpec.BooleanValue MENTION, LOW_HEALTH, DAMAGE, INV_FULL, LOW_FOOD, DISCONNECT, DEATH, DURABILITY;
     public static final ForgeConfigSpec.IntValue LOW_HEALTH_THR, DURABILITY_LEFT;
     public static final ForgeConfigSpec.ConfigValue<String> KEYWORDS;
+    // custom sound (file name without extension, from the taskbleep folder)
+    public static final ForgeConfigSpec.ConfigValue<String> CUSTOM_SOUND;
+    // hostile mobs
+    public static final ForgeConfigSpec.BooleanValue MOBS;
+    public static final ForgeConfigSpec.IntValue MOB_RADIUS, MOB_CD;
     // whitelist
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> WHITELIST;
 
@@ -41,6 +46,8 @@ public final class AlertConfig {
         COOLDOWN = b.comment("Minimum seconds between two alerts (flash/sound).").defineInRange("cooldownSeconds", 3, 0, 120);
         ALERT_FOCUSED = b.comment("Also alert (sound + action bar) while the game window is focused.").define("alertWhenFocused", false);
         SUMMARY = b.comment("Print a chat summary of missed alerts when you return to the game.").define("summaryOnReturn", true);
+        CUSTOM_SOUND = b.comment("File name (without .ogg) from the <game dir>/taskbleep folder. Used when soundType = CUSTOM.")
+                .define("customSound", "");
         b.pop();
 
         b.push("players");
@@ -51,6 +58,12 @@ public final class AlertConfig {
         IGNORE_NPCS = b.comment("Ignore fake players that are not in the tab list (NPC plugins).").define("ignoreNpcs", true);
         IGNORE_SPEC = b.comment("Ignore spectators.").define("ignoreSpectators", true);
         IGNORE_TEAM = b.comment("Ignore players on your scoreboard team.").define("ignoreTeammates", true);
+        b.pop();
+
+        b.push("mobs");
+        MOBS = b.comment("Alert when a hostile mob (zombie, skeleton, creeper, any Enemy) comes within the radius.").define("hostileMobs", true);
+        MOB_RADIUS = b.comment("Hostile mob detection radius in blocks.").defineInRange("radius", 32, 5, 256);
+        MOB_CD = b.comment("Seconds before the same mob TYPE can trigger an alert again (avoids spam from a pack).").defineInRange("perTypeCooldownSeconds", 30, 0, 600);
         b.pop();
 
         b.push("events");
@@ -85,6 +98,9 @@ public final class AlertConfig {
             lowFood = false, disconnect = true, death = true, durability = false;
     public static volatile int lowHealthThr = 6, durabilityLeft = 10;
     public static volatile String keywords = "";
+    public static volatile String customSound = "";
+    public static volatile boolean mobs = true;
+    public static volatile int mobRadius = 32, mobCdSec = 30;
     public static volatile Set<String> whitelist = new HashSet<>();
 
     private AlertConfig() {}
@@ -98,6 +114,11 @@ public final class AlertConfig {
         soundChoice = SOUND_TYPE.get();
         soundVolume = VOLUME.get();
         cooldownSec = COOLDOWN.get();
+        customSound = CUSTOM_SOUND.get();
+
+        mobs = MOBS.get();
+        mobRadius = MOB_RADIUS.get();
+        mobCdSec = MOB_CD.get();
 
         nearby = NEARBY.get();
         radius = RADIUS.get();

@@ -2,6 +2,7 @@ package dev.taskbleep;
 
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -20,8 +21,10 @@ public class AlertConfigScreen extends Screen {
     private enum Tab {
         GENERAL("gui.taskbleep.tab.general"),
         PLAYERS("gui.taskbleep.tab.players"),
+        MOBS("gui.taskbleep.tab.mobs"),
         EVENTS("gui.taskbleep.tab.events"),
-        WHITELIST("gui.taskbleep.tab.whitelist");
+        WHITELIST("gui.taskbleep.tab.whitelist"),
+        SOUND("gui.taskbleep.tab.sound");
 
         final String key;
 
@@ -81,7 +84,7 @@ public class AlertConfigScreen extends Screen {
         cx = this.width / 2;
 
         Tab[] tabs = Tab.values();
-        int tw = 78;
+        int tw = 68;
         int gap = 2;
         int x0 = cx - (tabs.length * (tw + gap) - gap) / 2;
         for (int i = 0; i < tabs.length; i++) {
@@ -98,8 +101,10 @@ public class AlertConfigScreen extends Screen {
         switch (tab) {
             case GENERAL -> buildGeneral();
             case PLAYERS -> buildPlayers();
+            case MOBS -> buildMobs();
             case EVENTS -> buildEvents();
             case WHITELIST -> buildWhitelist();
+            case SOUND -> buildSound();
         }
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
@@ -109,27 +114,63 @@ public class AlertConfigScreen extends Screen {
     private void buildGeneral() {
         toggle(0, 0, "gui.taskbleep.enabled", AlertConfig.enabled, AlertConfig.ENABLED::set);
         toggle(1, 0, "gui.taskbleep.flash", AlertConfig.flash, AlertConfig.FLASH::set);
-        toggle(0, 1, "gui.taskbleep.sound", AlertConfig.sound, AlertConfig.SOUND::set);
+        slider(2, 1, "gui.taskbleep.cooldown", "gui.taskbleep.unit.sec", 0, 120, AlertConfig.cooldownSec, AlertConfig.COOLDOWN::set);
+        toggle(2, 2, "gui.taskbleep.alert_focused", AlertConfig.alertFocused, AlertConfig.ALERT_FOCUSED::set);
+        toggle(2, 3, "gui.taskbleep.summary", AlertConfig.summary, AlertConfig.SUMMARY::set);
+    }
 
-        addRenderableWidget(CycleButton.<SoundChoice>builder(s -> Component.literal(s.display))
+    private void buildSound() {
+        toggle(0, 0, "gui.taskbleep.sound", AlertConfig.sound, AlertConfig.SOUND::set);
+
+        addRenderableWidget(CycleButton.<SoundChoice>builder(s -> Component.translatable(s.display))
                 .withValues(SoundChoice.values())
                 .withInitialValue(AlertConfig.soundChoice)
-                .create(sx(1), sy(1), sw(1), 20, Component.translatable("gui.taskbleep.sound_type"), (btn, v) -> {
+                .create(sx(1), sy(0), sw(1), 20, Component.translatable("gui.taskbleep.sound_type"), (btn, v) -> {
                     AlertConfig.SOUND_TYPE.set(v);
                     AlertConfig.bake();
                     AlertHandler.playSound(v, AlertConfig.soundVolume);
                 }));
 
-        slider(0, 2, "gui.taskbleep.volume", "gui.taskbleep.unit.pct", 0, 100, AlertConfig.soundVolume, AlertConfig.VOLUME::set);
-        slider(1, 2, "gui.taskbleep.cooldown", "gui.taskbleep.unit.sec", 0, 120, AlertConfig.cooldownSec, AlertConfig.COOLDOWN::set);
-        toggle(2, 3, "gui.taskbleep.alert_focused", AlertConfig.alertFocused, AlertConfig.ALERT_FOCUSED::set);
-        toggle(2, 4, "gui.taskbleep.summary", AlertConfig.summary, AlertConfig.SUMMARY::set);
+        slider(2, 1, "gui.taskbleep.volume", "gui.taskbleep.unit.pct", 0, 100, AlertConfig.soundVolume, AlertConfig.VOLUME::set);
+
+        List<String> files = CustomSounds.names();
+        if (files.isEmpty()) {
+            Button none = Button.builder(Component.translatable("gui.taskbleep.no_files"), b -> {}).bounds(sx(0), sy(2), sw(0), 20).build();
+            none.active = false;
+            addRenderableWidget(none);
+        } else {
+            String cur = files.contains(AlertConfig.customSound) ? AlertConfig.customSound : files.get(0);
+            addRenderableWidget(CycleButton.<String>builder(Component::literal)
+                    .withValues(files)
+                    .withInitialValue(cur)
+                    .create(sx(0), sy(2), sw(0), 20, Component.translatable("gui.taskbleep.custom_file"), (btn, v) -> {
+                        AlertConfig.CUSTOM_SOUND.set(v);
+                        AlertConfig.bake();
+                        AlertHandler.playSound(SoundChoice.CUSTOM, AlertConfig.soundVolume);
+                    }));
+        }
+
+        addRenderableWidget(Button.builder(Component.translatable("gui.taskbleep.open_folder"), b -> {
+            CustomSounds.ensureFolder();
+            Util.getPlatform().openFile(CustomSounds.dir().toFile());
+        }).bounds(sx(1), sy(2), sw(1), 20).build());
+
+        addRenderableWidget(Button.builder(Component.translatable("gui.taskbleep.reload_sounds"), b -> {
+            AlertConfig.save();
+            this.minecraft.reloadResourcePacks();
+        }).bounds(sx(2), sy(3), sw(2), 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("gui.taskbleep.test"), b -> {
             AlertHandler.INSTANCE.scheduleTest(5000);
             onClose();
             AlertHandler.INSTANCE.chat(Component.translatable("msg.taskbleep.test_scheduled"));
-        }).bounds(sx(2), sy(5), sw(2), 20).build());
+        }).bounds(sx(2), sy(4), sw(2), 20).build());
+    }
+
+    private void buildMobs() {
+        toggle(0, 0, "gui.taskbleep.mobs", AlertConfig.mobs, AlertConfig.MOBS::set);
+        slider(1, 0, "gui.taskbleep.mob_radius", "gui.taskbleep.unit.blocks", 5, 256, AlertConfig.mobRadius, AlertConfig.MOB_RADIUS::set);
+        slider(2, 1, "gui.taskbleep.mob_cd", "gui.taskbleep.unit.sec", 0, 600, AlertConfig.mobCdSec, AlertConfig.MOB_CD::set);
     }
 
     private void buildPlayers() {
@@ -209,6 +250,12 @@ public class AlertConfigScreen extends Screen {
         if (tab == Tab.PLAYERS) {
             g.drawWordWrap(this.font, Component.translatable("gui.taskbleep.hint.players"),
                     cx - 155, sy(4) + 6, 310, 0xAAAAAA);
+        } else if (tab == Tab.MOBS) {
+            g.drawWordWrap(this.font, Component.translatable("gui.taskbleep.hint.mobs"),
+                    cx - 155, sy(3), 310, 0xAAAAAA);
+        } else if (tab == Tab.SOUND) {
+            g.drawWordWrap(this.font, Component.translatable("gui.taskbleep.hint.sound"),
+                    cx - 155, sy(5) + 4, 310, 0xAAAAAA);
         } else if (tab == Tab.WHITELIST) {
             if (whitelistSize == 0) {
                 g.drawCenteredString(this.font, Component.translatable("gui.taskbleep.wl_empty"),

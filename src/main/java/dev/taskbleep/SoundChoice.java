@@ -5,15 +5,18 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
 public enum SoundChoice {
-    XP_ORB("XP Orb", () -> SoundEvents.EXPERIENCE_ORB_PICKUP),
-    LEVEL_UP("Level Up", () -> SoundEvents.PLAYER_LEVELUP),
-    BELL("Bell", () -> SoundEvents.BELL_BLOCK),
-    ANVIL("Anvil", () -> SoundEvents.ANVIL_LAND),
-    TOAST("Toast", () -> SoundEvents.UI_TOAST_CHALLENGE_COMPLETE),
-    BEACON("Beacon", () -> SoundEvents.BEACON_POWER_SELECT),
-    CHIME("Amethyst", () -> SoundEvents.AMETHYST_BLOCK_CHIME),
-    VILLAGER("Villager", () -> SoundEvents.VILLAGER_NO);
+    XP_ORB("sound.taskbleep.xp_orb", () -> SoundEvents.EXPERIENCE_ORB_PICKUP),
+    LEVEL_UP("sound.taskbleep.level_up", () -> SoundEvents.PLAYER_LEVELUP),
+    BELL("sound.taskbleep.bell", () -> SoundEvents.BELL_BLOCK),
+    ANVIL("sound.taskbleep.anvil", () -> SoundEvents.ANVIL_LAND),
+    TOAST("sound.taskbleep.toast", () -> SoundEvents.UI_TOAST_CHALLENGE_COMPLETE),
+    BEACON("sound.taskbleep.beacon", () -> SoundEvents.BEACON_POWER_SELECT),
+    CHIME("sound.taskbleep.chime", () -> SoundEvents.AMETHYST_BLOCK_CHIME),
+    VILLAGER("sound.taskbleep.villager", () -> SoundEvents.VILLAGER_NO),
+    /** Your own .ogg from the taskbleep folder (see CustomSounds). The event here is only a fallback. */
+    CUSTOM("sound.taskbleep.custom", () -> SoundEvents.BELL_BLOCK);
 
+    /** Translation key of the display name. */
     public final String display;
     private final Supplier<SoundEvent> event;
 

@@ -2,13 +2,11 @@
   "key.categories.taskbleep": "Taskbleep",
   "key.taskbleep.open_config": "Open Taskbleep settings",
   "key.taskbleep.toggle": "Toggle Taskbleep",
-
   "gui.taskbleep.title": "Taskbleep",
   "gui.taskbleep.tab.general": "General",
   "gui.taskbleep.tab.players": "Players",
   "gui.taskbleep.tab.events": "Events",
   "gui.taskbleep.tab.whitelist": "Whitelist",
-
   "gui.taskbleep.enabled": "Enabled",
   "gui.taskbleep.flash": "Taskbar flash",
   "gui.taskbleep.sound": "Sound",
@@ -18,7 +16,6 @@
   "gui.taskbleep.alert_focused": "Also alert while the game is focused",
   "gui.taskbleep.summary": "Chat summary when you come back",
   "gui.taskbleep.test": "Test alert (in 5 s - now alt-tab!)",
-
   "gui.taskbleep.nearby": "Nearby players",
   "gui.taskbleep.radius": "Radius",
   "gui.taskbleep.scan": "Scan every",
@@ -27,7 +24,6 @@
   "gui.taskbleep.ignore_spec": "Ignore spectators",
   "gui.taskbleep.ignore_team": "Ignore teammates",
   "gui.taskbleep.hint.players": "The client only sees players the server sends to you (usually within your view distance / about 64 blocks). NPCs are players that are missing from the tab list. Lower scan frequency = lighter on CPU.",
-
   "gui.taskbleep.mention": "Chat mention",
   "gui.taskbleep.low_health": "Low health",
   "gui.taskbleep.low_health_thr": "HP below",
@@ -39,20 +35,17 @@
   "gui.taskbleep.durability": "Low durability",
   "gui.taskbleep.durability_left": "Uses left",
   "gui.taskbleep.keywords": "Extra chat keywords: word1, word2",
-
   "gui.taskbleep.wl_name": "Player name",
   "gui.taskbleep.wl_add": "Add",
   "gui.taskbleep.wl_nearby": "Nearby",
   "gui.taskbleep.wl_more": "+%s more (see /taskbleep whitelist list)",
   "gui.taskbleep.wl_empty": "Whitelist is empty. Whitelisted players never trigger the nearby alert.",
-
   "gui.taskbleep.unit.pct": "%",
   "gui.taskbleep.unit.sec": "s",
   "gui.taskbleep.unit.blocks": "blocks",
   "gui.taskbleep.unit.ticks": "ticks",
   "gui.taskbleep.unit.hp": "HP",
   "gui.taskbleep.unit.uses": "uses",
-
   "msg.taskbleep.prefix": "[Taskbleep] ",
   "msg.taskbleep.enabled": "Alerts enabled",
   "msg.taskbleep.disabled": "Alerts disabled",
@@ -76,5 +69,26 @@
   "msg.taskbleep.wl_list": "Whitelist: %s",
   "msg.taskbleep.wl_empty": "Whitelist is empty",
   "msg.taskbleep.wl_nearby": "Added %s nearby players to the whitelist",
-  "msg.taskbleep.wl_cleared": "Whitelist cleared"
+  "msg.taskbleep.wl_cleared": "Whitelist cleared",
+  "gui.taskbleep.tab.mobs": "Mobs",
+  "gui.taskbleep.tab.sound": "Sound",
+  "gui.taskbleep.mobs": "Hostile mobs",
+  "gui.taskbleep.mob_radius": "Radius",
+  "gui.taskbleep.mob_cd": "Same mob type",
+  "gui.taskbleep.hint.mobs": "Alerts when a hostile mob (zombie, skeleton, creeper, any monster) enters the radius. The client only knows entities the server sends it, usually up to ~128 blocks and inside loaded chunks, so very large radii may not reach that far. Mobs that were already inside when you minimized the game do not alert.",
+  "gui.taskbleep.custom_file": "File",
+  "gui.taskbleep.no_files": "No .ogg files yet",
+  "gui.taskbleep.open_folder": "Open folder",
+  "gui.taskbleep.reload_sounds": "Reload sounds (after adding files)",
+  "gui.taskbleep.hint.sound": "Drop .ogg files into the .minecraft/taskbleep folder, press \"Reload sounds\" (or F3+T), then set Sound = Custom file and pick the file.",
+  "msg.taskbleep.mob_nearby": "%s came within %s blocks",
+  "sound.taskbleep.xp_orb": "XP Orb",
+  "sound.taskbleep.level_up": "Level Up",
+  "sound.taskbleep.bell": "Bell",
+  "sound.taskbleep.anvil": "Anvil",
+  "sound.taskbleep.toast": "Toast",
+  "sound.taskbleep.beacon": "Beacon",
+  "sound.taskbleep.chime": "Amethyst",
+  "sound.taskbleep.villager": "Villager",
+  "sound.taskbleep.custom": "Custom file"
 }
