@@ -13,7 +13,8 @@ import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = TaskbleepCore.MOD_ID, name = TaskbleepCore.MOD_NAME, version = TaskbleepCore.VERSION, clientSideOnly = true)
+@Mod(modid = TaskbleepCore.MOD_ID, name = TaskbleepCore.MOD_NAME, version = TaskbleepCore.VERSION, clientSideOnly = true,
+     guiFactory = "dev.taskbleep.forge112.TaskbleepGuiFactory")
 public class TaskbleepMod {
     public static final KeyBinding OPEN_CONFIG =
             new KeyBinding("key.taskbleep.open_config", Keyboard.KEY_NONE, "key.categories.taskbleep");

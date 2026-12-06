@@ -6,7 +6,7 @@ version = '1.1.0'
 group = 'dev.taskbleep'
 base { archivesName = 'taskbleep-fabric-1.19.2' }
 
-sourceSets.main.java.srcDirs 'src/main/java', '../core/src', '../mc-lwjgl3/src', '../mc-1.19.2/src'
+sourceSets.main.java.srcDirs 'src/main/java', '../core/src', '../mc-lwjgl3/src', '../fabric-modmenu/src', '../fabric-modmenu/stub', '../mc-1.19.2/src'
 sourceSets.main.resources.srcDir '../shared-resources'
 
 repositories {
@@ -27,3 +27,6 @@ dependencies {
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+
+// compile-time Mod Menu API stubs must not ship in the jar (real Mod Menu provides them at runtime)
+tasks.named('jar') { exclude 'com/terraformersmc/**' }

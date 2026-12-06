@@ -9,7 +9,11 @@
   "icon": "logo.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.taskbleep.fabric.TaskbleepFabric"]
+    "client": ["dev.taskbleep.fabric.TaskbleepFabric"],
+    "modmenu": ["dev.taskbleep.fabric.ModMenuIntegration"]
+  },
+  "suggests": {
+    "modmenu": "*"
   },
   "depends": {
     "fabricloader": ">=0.16",

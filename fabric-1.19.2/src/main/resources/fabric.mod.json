@@ -9,8 +9,12 @@
   "icon": "logo.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.taskbleep.fabric.TaskbleepFabric"]
+    "client": ["dev.taskbleep.fabric.TaskbleepFabric"],
+    "modmenu": ["dev.taskbleep.fabric.ModMenuIntegration"]
   }, "mixins": ["taskbleep.mixins.json"],
+  "suggests": {
+    "modmenu": "*"
+  },
   "depends": {
     "fabricloader": ">=0.16",
     "minecraft": "1.19.2",
