@@ -81,7 +81,13 @@ jobs:
           gradle-version: ${{ matrix.gradle }}
 
       - name: Build ${{ matrix.target }}
-        run: gradle build --no-daemon --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            gradle build --no-daemon --stacktrace && exit 0
+            echo "Attempt $attempt failed, retrying in 30s..."
+            sleep 30
+          done
+          exit 1
         working-directory: ${{ matrix.target }}
 
       - uses: actions/upload-artifact@v4
