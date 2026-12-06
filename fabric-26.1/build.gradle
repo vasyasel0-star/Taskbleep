@@ -7,10 +7,12 @@ group = 'dev.taskbleep'
 base { archivesName = 'taskbleep-fabric-26.1' }
 
 sourceSets.main.java.srcDirs '../fabric-26.x/src', '../core/src', '../mc-lwjgl3/src', '../mc-26.x/src'
-sourceSets.main.resources.srcDirs 'src/main/resources', '../shared-resources'
+sourceSets.main.resources.srcDir '../shared-resources'
 
 repositories {
-    mavenCentral()
+    mavenCentral {
+        content { includeGroup 'javazoom' }
+    }
 }
 
 dependencies {
@@ -23,3 +25,4 @@ dependencies {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }

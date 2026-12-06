@@ -76,6 +76,7 @@ public class TaskbleepFabric implements ClientModInitializer {
             @Override public MutableComponent formatGold(MutableComponent c) { return c.withStyle(ChatFormatting.GOLD); }
             @Override public MutableComponent formatYellow(MutableComponent c) { return c.withStyle(ChatFormatting.YELLOW); }
             @Override public MutableComponent formatGray(MutableComponent c) { return c.withStyle(ChatFormatting.GRAY); }
+            @Override public void addChatMessage(Minecraft mc, Component c) { mc.gui.getChat().addClientSystemMessage(c); }
         });
 
         KeyMappingHelper.registerKeyMapping(OPEN_CONFIG);

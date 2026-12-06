@@ -16,7 +16,7 @@ archivesBaseName = 'taskbleep-forge-1.16.5'
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 
 sourceSets.main.java.srcDirs 'src/main/java', '../core/src', '../mc-lwjgl3/src', '../mc-1.16.5/src'
-sourceSets.main.resources.srcDirs 'src/main/resources', '../shared-resources'
+sourceSets.main.resources.srcDir '../shared-resources'
 
 minecraft {
     mappings channel: 'official', version: '1.16.5'
@@ -24,7 +24,9 @@ minecraft {
 }
 
 repositories {
-    mavenCentral()
+    mavenCentral {
+        content { includeGroup 'javazoom' }
+    }
 }
 
 configurations {
@@ -38,6 +40,7 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from {

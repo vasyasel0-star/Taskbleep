@@ -82,7 +82,7 @@ public final class AlertHandler {
     public void chat(Component c) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui == null) return;
-        mc.gui.getChat().addMessage(bridge.formatGold(bridge.translatable("msg.taskbleep.prefix")).append(c));
+        bridge.addChatMessage(mc, bridge.formatGold(bridge.translatable("msg.taskbleep.prefix")).append(c));
     }
 
     public int whitelistNearby() {
@@ -457,10 +457,10 @@ public final class AlertHandler {
             chat(bridge.formatYellow(bridge.translatable("msg.taskbleep.summary_header", missed.size())));
             int shown = Math.min(missed.size(), 10);
             for (int i = 0; i < shown; i++) {
-                mc.gui.getChat().addMessage(missed.get(i));
+                bridge.addChatMessage(mc, missed.get(i));
             }
             if (missed.size() > shown) {
-                mc.gui.getChat().addMessage(bridge.formatGray(
+                bridge.addChatMessage(mc, bridge.formatGray(
                         bridge.translatable("msg.taskbleep.summary_more", missed.size() - shown)));
             }
         }

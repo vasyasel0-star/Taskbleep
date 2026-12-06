@@ -23,7 +23,7 @@ public class TaskbleepMod {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         AlertConfig.init(event.getModConfigurationDirectory().toPath());
-        SoundFolder.init(Minecraft.getMinecraft().mcDataDir.toPath());
+        SoundFolder.init(event.getModConfigurationDirectory().toPath().getParent());
     }
 
     @Mod.EventHandler

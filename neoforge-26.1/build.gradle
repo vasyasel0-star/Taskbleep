@@ -9,7 +9,7 @@ base { archivesName = 'taskbleep-neoforge-26.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets.main.java.srcDirs '../neoforge-26.x/src', '../core/src', '../mc-lwjgl3/src', '../mc-26.x/src'
-sourceSets.main.resources.srcDirs 'src/main/resources', '../shared-resources'
+sourceSets.main.resources.srcDir '../shared-resources'
 
 neoForge {
     version = '26.1.0.15-beta'
@@ -26,7 +26,9 @@ neoForge {
 }
 
 repositories {
-    mavenCentral()
+    mavenCentral {
+        content { includeGroup 'javazoom' }
+    }
 }
 
 configurations {
@@ -49,3 +51,4 @@ tasks.named('jar', Jar).configure {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }

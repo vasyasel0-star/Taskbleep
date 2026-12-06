@@ -42,7 +42,7 @@ jobs:
             gradle: '8.8'
           - target: fabric-1.21.1
             java: 21
-            gradle: '8.8'
+            gradle: '8.11.1'
           - target: neoforge-26.1
             java: 25
             gradle: '9.4.0'
