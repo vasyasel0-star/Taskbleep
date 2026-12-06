@@ -1,6 +1,5 @@
 package dev.taskbleep.neoforge;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.taskbleep.core.SoundChoice;
 import dev.taskbleep.mc.AlertCommands;
 import dev.taskbleep.mc.AlertConfigScreen;
@@ -36,9 +35,9 @@ public final class ClientInit {
     public static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("taskbleep", "taskbleep"));
     public static final KeyMapping OPEN_CONFIG =
-            new KeyMapping("key.taskbleep.open_config", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
+            new KeyMapping("key.taskbleep.open_config", -1, CATEGORY);
     public static final KeyMapping TOGGLE =
-            new KeyMapping("key.taskbleep.toggle", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
+            new KeyMapping("key.taskbleep.toggle", -1, CATEGORY);
 
     private ClientInit() {}
 
