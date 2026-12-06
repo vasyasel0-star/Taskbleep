@@ -525,7 +525,7 @@ public final class AlertHandler112 {
             long hwndVal = org.lwjgl.opengl.GLContext.getCapabilities() != null ? getWin32Hwnd() : 0L;
             if (hwndVal == 0L) return;
             WinUser.FLASHWINFO info = new WinUser.FLASHWINFO();
-            info.hwnd = new HWND(new Pointer(hwndVal));
+            info.hWnd = new HWND(new Pointer(hwndVal));
             info.dwFlags = WinUser.FLASHW_ALL | WinUser.FLASHW_TIMERNOFG;
             info.uCount = 3;
             info.dwTimeout = 0;

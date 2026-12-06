@@ -10,9 +10,9 @@ sourceSets.main.java.srcDirs '../fabric-26.x/src', '../core/src', '../mc-lwjgl3/
 sourceSets.main.resources.srcDir '../shared-resources'
 
 repositories {
-    mavenCentral {
-        content { includeGroup 'javazoom' }
-    }
+    maven { url = 'https://libraries.minecraft.net/' }
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
 }
 
 dependencies {

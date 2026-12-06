@@ -48,4 +48,6 @@ public interface McBridge {
     MutableComponent formatGray(MutableComponent c);
 
     void addChatMessage(Minecraft mc, Component c);
+
+    void actionBar(Minecraft mc, Component c);
 }

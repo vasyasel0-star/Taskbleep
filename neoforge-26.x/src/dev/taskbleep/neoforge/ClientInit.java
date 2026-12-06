@@ -81,6 +81,7 @@ public final class ClientInit {
             @Override public MutableComponent formatYellow(MutableComponent c) { return c.withStyle(ChatFormatting.YELLOW); }
             @Override public MutableComponent formatGray(MutableComponent c) { return c.withStyle(ChatFormatting.GRAY); }
             @Override public void addChatMessage(Minecraft mc, Component c) { mc.gui.getChat().addClientSystemMessage(c); }
+            @Override public void actionBar(Minecraft mc, Component c) { mc.gui.setOverlayMessage(c, false); }
         });
 
         container.registerExtensionPoint(IConfigScreenFactory.class,

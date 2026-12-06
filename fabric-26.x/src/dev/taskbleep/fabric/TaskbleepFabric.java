@@ -8,8 +8,8 @@ import dev.taskbleep.mc.AlertHandler;
 import dev.taskbleep.mc.McBridge;
 import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -77,6 +77,7 @@ public class TaskbleepFabric implements ClientModInitializer {
             @Override public MutableComponent formatYellow(MutableComponent c) { return c.withStyle(ChatFormatting.YELLOW); }
             @Override public MutableComponent formatGray(MutableComponent c) { return c.withStyle(ChatFormatting.GRAY); }
             @Override public void addChatMessage(Minecraft mc, Component c) { mc.gui.getChat().addClientSystemMessage(c); }
+            @Override public void actionBar(Minecraft mc, Component c) { mc.gui.setOverlayMessage(c, false); }
         });
 
         KeyMappingHelper.registerKeyMapping(OPEN_CONFIG);
@@ -93,6 +94,6 @@ public class TaskbleepFabric implements ClientModInitializer {
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                AlertCommands.register(dispatcher, ClientCommandManager::literal, ClientCommandManager::argument));
+                AlertCommands.register(dispatcher, ClientCommands::literal, ClientCommands::argument));
     }
 }

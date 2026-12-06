@@ -242,10 +242,7 @@ public final class AlertHandler {
         }
         while (bridge.toggleKey().consumeClick()) {
             boolean v = AlertConfig.toggleEnabled();
-            if (mc.player != null) {
-                mc.player.displayClientMessage(
-                        bridge.translatable(v ? "msg.taskbleep.enabled" : "msg.taskbleep.disabled"), true);
-            }
+            bridge.actionBar(mc, bridge.translatable(v ? "msg.taskbleep.enabled" : "msg.taskbleep.disabled"));
         }
         if (openConfigRequested) {
             openConfigRequested = false;
@@ -487,7 +484,7 @@ public final class AlertHandler {
             playSound(AlertConfig.soundChoice, AlertConfig.soundVolume);
         }
         if (focused && mc.player != null) {
-            mc.player.displayClientMessage(msg, true);
+            bridge.actionBar(mc, msg);
         }
     }
 }

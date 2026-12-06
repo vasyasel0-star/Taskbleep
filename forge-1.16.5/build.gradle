@@ -23,12 +23,6 @@ minecraft {
     runs { client { workingDirectory project.file('run') } }
 }
 
-repositories {
-    mavenCentral {
-        content { includeGroup 'javazoom' }
-    }
-}
-
 configurations {
     embed
     implementation.extendsFrom embed

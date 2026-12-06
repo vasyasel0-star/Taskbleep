@@ -12,7 +12,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -96,13 +95,20 @@ public class AlertConfigScreen extends Screen {
         return Component.translatable(key + ".tip");
     }
 
+    private static Component toggleLabel(String key, boolean v) {
+        return Component.translatable(key)
+                .append(Component.literal(": "))
+                .append(Component.translatable(v ? "options.on" : "options.off")
+                        .withStyle(v ? ChatFormatting.GREEN : ChatFormatting.RED));
+    }
+
     private void toggle(int col, String key, boolean cur, Consumer<Boolean> set) {
-        addRenderableWidget(CycleButton.booleanBuilder(
-                        Component.translatable("options.on").withStyle(ChatFormatting.GREEN),
-                        Component.translatable("options.off").withStyle(ChatFormatting.RED))
-                .withInitialValue(cur)
-                .withTooltip(v -> Tooltip.create(tip(key)))
-                .create(x(col), cy, w(col), 20, Component.translatable(key), (btn, v) -> set.accept(v)));
+        final boolean[] state = {cur};
+        addRenderableWidget(Button.builder(toggleLabel(key, state[0]), btn -> {
+            state[0] = !state[0];
+            set.accept(state[0]);
+            btn.setMessage(toggleLabel(key, state[0]));
+        }).bounds(x(col), cy, w(col), 20).tooltip(Tooltip.create(tip(key))).build());
     }
 
     private void slider(int col, String key, String unitKey, int min, int max, int cur, Consumer<Integer> set) {
@@ -185,18 +191,25 @@ public class AlertConfigScreen extends Screen {
         next();
 
         head("gui.taskbleep.sec.choice");
-        CycleButton<SoundChoice> type = CycleButton.<SoundChoice>builder(s -> Component.translatable(s.display))
-                .withValues(SoundChoice.values())
-                .withInitialValue(AlertConfig.soundChoice)
-                .withTooltip(v -> Tooltip.create(tip("gui.taskbleep.sound_type")))
-                .create(x(0), cy, w(0), 20, Component.translatable("gui.taskbleep.sound_type"), (btn, v) -> {
-                    AlertConfig.soundChoice = v;
-                    if (fileBtn != null) fileBtn.active = v == SoundChoice.CUSTOM && !SoundFolder.names().isEmpty();
-                    AlertHandler.playSound(v, AlertConfig.soundVolume);
-                });
-        addRenderableWidget(type);
+        addRenderableWidget(Button.builder(
+                Component.translatable("gui.taskbleep.sound_type")
+                        .append(Component.literal(": "))
+                        .append(Component.translatable(AlertConfig.soundChoice.display)),
+                btn -> {
+                    SoundChoice[] vals = SoundChoice.values();
+                    SoundChoice nextVal = vals[(AlertConfig.soundChoice.ordinal() + 1) % vals.length];
+                    AlertConfig.soundChoice = nextVal;
+                    btn.setMessage(Component.translatable("gui.taskbleep.sound_type")
+                            .append(Component.literal(": "))
+                            .append(Component.translatable(nextVal.display)));
+                    if (fileBtn != null) fileBtn.active = nextVal == SoundChoice.CUSTOM && !SoundFolder.names().isEmpty();
+                    AlertHandler.playSound(nextVal, AlertConfig.soundVolume);
+                })
+                .bounds(x(0), cy, w(0), 20)
+                .tooltip(Tooltip.create(tip("gui.taskbleep.sound_type")))
+                .build());
 
-        List<String> files = SoundFolder.names();
+        final List<String> files = SoundFolder.names();
         if (files.isEmpty()) {
             Button none = Button.builder(Component.translatable("gui.taskbleep.no_files"), b -> {})
                     .bounds(x(1), cy, w(1), 20)
@@ -208,14 +221,18 @@ public class AlertConfigScreen extends Screen {
         } else {
             String cur = files.contains(AlertConfig.customSound) ? AlertConfig.customSound : files.get(0);
             AlertConfig.customSound = cur;
-            CycleButton<String> fb = CycleButton.<String>builder(Component::literal)
-                    .withValues(files)
-                    .withInitialValue(cur)
-                    .withTooltip(v -> Tooltip.create(tip("gui.taskbleep.custom_file")))
-                    .create(x(1), cy, w(1), 20, Component.translatable("gui.taskbleep.custom_file"), (btn, v) -> {
-                        AlertConfig.customSound = v;
+            Button fb = Button.builder(
+                    Component.translatable("gui.taskbleep.custom_file").append(Component.literal(": " + cur)),
+                    btn -> {
+                        int idx = files.indexOf(AlertConfig.customSound);
+                        String nextFile = files.get((idx + 1) % files.size());
+                        AlertConfig.customSound = nextFile;
+                        btn.setMessage(Component.translatable("gui.taskbleep.custom_file").append(Component.literal(": " + nextFile)));
                         AlertHandler.playSound(SoundChoice.CUSTOM, AlertConfig.soundVolume);
-                    });
+                    })
+                    .bounds(x(1), cy, w(1), 20)
+                    .tooltip(Tooltip.create(tip("gui.taskbleep.custom_file")))
+                    .build();
             fb.active = AlertConfig.soundChoice == SoundChoice.CUSTOM;
             fileBtn = fb;
             addRenderableWidget(fb);
