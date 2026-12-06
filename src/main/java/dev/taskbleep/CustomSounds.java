@@ -28,6 +28,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.fml.loading.FMLPaths;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.openal.AL10;
+import org.lwjgl.openal.ALC10;
 import org.lwjgl.stb.STBVorbis;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -44,12 +45,8 @@ public final class CustomSounds {
 
     private static volatile List<String> names = Collections.emptyList();
 
-    /** Decoded + uploaded buffers by file name. Touched only on the client thread. */
-    private static final Map<String, Loaded> loaded = new HashMap<>();
     private static final List<Integer> activeSources = new ArrayList<>();
     private static final Map<String, Boolean> loading = new HashMap<>();
-
-    private record Loaded(int buffer, long stamp) {}
 
     private record Pcm(short[] data, int channels, int rate) {}
 
@@ -67,16 +64,25 @@ public final class CustomSounds {
     public static void ensureFolder() {
         try {
             Files.createDirectories(dir());
-            Path readme = dir().resolve("README.txt");
-            if (!Files.exists(readme)) {
-                Files.writeString(readme,
-                        "Taskbleep custom sounds\n"
-                                + "-----------------------\n"
-                                + "Put your sound files here: .ogg, .mp3 or .wav\n"
-                                + "Then open Mods -> Taskbleep -> Config -> Sound, press \"Rescan folder\",\n"
-                                + "set Sound = Custom file and pick the file.\n",
-                        StandardCharsets.UTF_8);
-            }
+            Files.writeString(dir().resolve("README.txt"),
+                    "Taskbleep custom sounds\n"
+                            + "=======================\n"
+                            + "\n"
+                            + "Put your sound files into this folder.\n"
+                            + "Supported formats: .ogg, .mp3, .wav\n"
+                            + "(others, e.g. .flac or .m4a, are not supported - convert them first).\n"
+                            + "\n"
+                            + "Then, in game:\n"
+                            + "  Mods -> Taskbleep -> Config -> Sound tab\n"
+                            + "  1. press \"Rescan folder\" (no game restart needed)\n"
+                            + "  2. set  Sound type = Custom file\n"
+                            + "  3. pick your file in the \"File\" button\n"
+                            + "\n"
+                            + "Notes:\n"
+                            + "  - files longer than 60 seconds are cut to 60 seconds\n"
+                            + "  - volume follows the Taskbleep volume slider and the game's master volume\n"
+                            + "  - if a file is broken, the bell sound plays instead and a chat message is shown\n",
+                    StandardCharsets.UTF_8);
             deleteRecursive(dir().resolve("_generated")); // leftover from version 1.1.0 test builds
         } catch (IOException ignored) {
             // not fatal
@@ -115,32 +121,51 @@ public final class CustomSounds {
 
     // ------------------------------------------------------------------ playback
 
-    /** Plays the file. Returns false when it is not available (caller falls back to a vanilla sound). */
-    public static boolean play(String name, int volumePercent) {
-        if (name == null || name.isEmpty() || !names.contains(name)) return false;
-        float vol = volumePercent / 100f;
-        if (vol <= 0f) return true;
-        Path file = dir().resolve(name);
-        long stamp;
-        try {
-            stamp = Files.getLastModifiedTime(file).toMillis();
-        } catch (IOException e) {
-            return false;
-        }
+    /** Decoded audio kept in memory; the OpenAL buffer (0 = none) is rebuilt whenever the AL context changes. */
+    private static final class Cached {
+        final Pcm pcm;
+        final long stamp;
+        int buffer;
 
-        Loaded l = loaded.get(name);
-        if (l != null && l.stamp() == stamp) {
-            start(l.buffer(), vol);
-            return true;
+        Cached(Pcm pcm, long stamp) {
+            this.pcm = pcm;
+            this.stamp = stamp;
         }
-        if (l != null) {
-            AL10.alDeleteBuffers(l.buffer());
-            loaded.remove(name);
+    }
+
+    private static final Map<String, Cached> cache = new HashMap<>();
+    private static long lastContext;
+
+    /** The file to use: the configured one, or the first available when the setting is empty/stale. */
+    private static String resolve(String requested) {
+        if (requested != null && !requested.isEmpty() && names.contains(requested)) return requested;
+        rescan();
+        if (requested != null && !requested.isEmpty() && names.contains(requested)) return requested;
+        return names.isEmpty() ? null : names.get(0);
+    }
+
+    /** Starts decoding the selected file in the background so the first alert is not delayed. */
+    public static void preload(String requested) {
+        String name = resolve(requested);
+        if (name == null) return;
+        Path file = dir().resolve(name);
+        long stamp = stampOf(file);
+        Cached c = cache.get(name);
+        if ((c != null && c.stamp == stamp) || loading.containsKey(name)) return;
+        decodeAsync(name, file, stamp, null);
+    }
+
+    private static long stampOf(Path file) {
+        try {
+            return Files.getLastModifiedTime(file).toMillis();
+        } catch (IOException e) {
+            return -1L;
         }
-        if (loading.containsKey(name)) return true;
+    }
+
+    /** Decode off-thread (mp3 can take a moment); the result is stored on the client thread. */
+    private static void decodeAsync(String name, Path file, long stamp, Runnable then) {
         loading.put(name, Boolean.TRUE);
-        final long st = stamp;
-        // Decode off-thread (mp3 can take a moment), upload + play on the client thread.
         CompletableFuture.supplyAsync(() -> decode(file)).whenComplete((pcm, err) ->
                 Minecraft.getInstance().execute(() -> {
                     loading.remove(name);
@@ -148,54 +173,121 @@ public final class CustomSounds {
                         LOGGER.warn("[Taskbleep] Could not decode {}", name, err);
                         AlertHandler.INSTANCE.chat(net.minecraft.network.chat.Component
                                 .translatable("msg.taskbleep.decode_failed", name));
-                        AlertHandler.playSound(SoundChoice.BELL, volumePercent);
+                        if (then != null) AlertHandler.playSound(SoundChoice.BELL, AlertConfig.soundVolume);
                         return;
                     }
-                    try {
-                        int buf = upload(pcm);
-                        loaded.put(name, new Loaded(buf, st));
-                        start(buf, vol);
-                    } catch (Throwable t) {
-                        LOGGER.warn("[Taskbleep] OpenAL playback failed for {}", name, t);
-                    }
+                    Cached old = cache.put(name, new Cached(pcm, stamp));
+                    freeBuffer(old);
+                    if (then != null) then.run();
                 }));
-        return true;
+    }
+
+    private static void freeBuffer(Cached c) {
+        if (c != null && c.buffer != 0) {
+            try {
+                AL10.alDeleteBuffers(c.buffer);
+            } catch (Throwable ignored) {
+                // context already gone
+            }
+            c.buffer = 0;
+        }
+    }
+
+    /**
+     * Plays the file. Returns false only when it genuinely cannot be played
+     * (no files, OpenAL error) so the caller can fall back to a vanilla sound.
+     */
+    public static boolean play(String requested, int volumePercent) {
+        String name = resolve(requested);
+        if (name == null) return false;
+        float vol = volumePercent / 100f;
+        if (vol <= 0f) return true;
+
+        Path file = dir().resolve(name);
+        long stamp = stampOf(file);
+        if (stamp < 0) return false;
+
+        Cached c = cache.get(name);
+        if (c == null || c.stamp != stamp) {
+            if (!loading.containsKey(name)) {
+                decodeAsync(name, file, stamp, () -> {
+                    if (!playCached(name, vol)) AlertHandler.playSound(SoundChoice.BELL, volumePercent);
+                });
+            }
+            return true; // plays as soon as decoding finishes
+        }
+        return playCached(name, vol);
+    }
+
+    private static boolean playCached(String name, float vol) {
+        Cached c = cache.get(name);
+        if (c == null) return false;
+        try {
+            // Sound engine reload (F3+T, device change) recreates the AL context: old buffers/sources are dead.
+            long ctx = ALC10.alcGetCurrentContext();
+            if (ctx != lastContext) {
+                lastContext = ctx;
+                activeSources.clear();
+                for (Cached x : cache.values()) x.buffer = 0;
+            }
+            if (c.buffer == 0) c.buffer = upload(c.pcm);
+            if (c.buffer == 0) return false;
+            return start(c.buffer, vol);
+        } catch (Throwable t) {
+            LOGGER.warn("[Taskbleep] OpenAL playback failed for {}", name, t);
+            return false;
+        }
     }
 
     private static int upload(Pcm pcm) {
+        AL10.alGetError(); // clear
         int buf = AL10.alGenBuffers();
         ByteBuffer bytes = BufferUtils.createByteBuffer(pcm.data().length * 2).order(ByteOrder.nativeOrder());
         bytes.asShortBuffer().put(pcm.data());
         int format = pcm.channels() == 1 ? AL10.AL_FORMAT_MONO16 : AL10.AL_FORMAT_STEREO16;
         AL10.alBufferData(buf, format, bytes, pcm.rate());
+        if (AL10.alGetError() != AL10.AL_NO_ERROR) {
+            AL10.alDeleteBuffers(buf);
+            return 0;
+        }
         return buf;
     }
 
-    private static void start(int buffer, float vol) {
+    private static boolean start(int buffer, float vol) {
         Minecraft mc = Minecraft.getInstance();
         float master = mc.options.getSoundSourceVolume(SoundSource.MASTER);
         float gain = Math.min(1f, vol * master);
-        if (gain <= 0f) return;
+        if (gain <= 0f) return true;
+        AL10.alGetError(); // clear
         int src = AL10.alGenSources();
-        if (AL10.alGetError() != AL10.AL_NO_ERROR) return;
+        if (AL10.alGetError() != AL10.AL_NO_ERROR) return false;
         AL10.alSourcei(src, AL10.AL_BUFFER, buffer);
         AL10.alSourcef(src, AL10.AL_GAIN, gain);
         AL10.alSourcei(src, AL10.AL_SOURCE_RELATIVE, AL10.AL_TRUE);
         AL10.alSource3f(src, AL10.AL_POSITION, 0f, 0f, 0f);
         AL10.alSourcePlay(src);
+        if (AL10.alGetError() != AL10.AL_NO_ERROR) {
+            AL10.alDeleteSources(src);
+            return false;
+        }
         activeSources.add(src);
+        return true;
     }
 
     /** Called every client tick: frees finished sources. */
     public static void tick() {
         if (activeSources.isEmpty()) return;
-        Iterator<Integer> it = activeSources.iterator();
-        while (it.hasNext()) {
-            int src = it.next();
-            if (AL10.alGetSourcei(src, AL10.AL_SOURCE_STATE) != AL10.AL_PLAYING) {
-                AL10.alDeleteSources(src);
-                it.remove();
+        try {
+            Iterator<Integer> it = activeSources.iterator();
+            while (it.hasNext()) {
+                int src = it.next();
+                if (AL10.alGetSourcei(src, AL10.AL_SOURCE_STATE) != AL10.AL_PLAYING) {
+                    AL10.alDeleteSources(src);
+                    it.remove();
+                }
             }
+        } catch (Throwable t) {
+            activeSources.clear();
         }
     }
 

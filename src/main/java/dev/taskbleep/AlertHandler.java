@@ -54,6 +54,10 @@ public final class AlertHandler {
     private final Map<EntityType<?>, Long> lastMobAlert = new HashMap<>();
 
     private boolean wasFocused = true;
+    private boolean wasAway = false;
+    private boolean afk = false;
+    private long lastActivityMs = System.currentTimeMillis();
+    private float lastYaw, lastPitch;
     private boolean primed = false;
     private boolean wasDead, lowHealthLatched, lowFoodLatched, wasInvFull;
     private Item lastLowItem;
@@ -129,6 +133,7 @@ public final class AlertHandler {
 
         if (!AlertConfig.enabled) {
             wasFocused = focused;
+            wasAway = !focused;
             return;
         }
 
@@ -136,16 +141,24 @@ public final class AlertHandler {
         ClientLevel level = mc.level;
         if (self == null || level == null) {
             wasFocused = focused;
+            wasAway = !focused;
+            lastActivityMs = now;
+            afk = false;
             resetState();
             return;
         }
 
-        if (focused && !wasFocused) onFocusGained(mc);
-        boolean justLeft = !focused && wasFocused;
+        if (focused && !wasFocused) lastActivityMs = now; // just came back: not AFK
         wasFocused = focused;
+        trackActivity(mc, self, focused, now);
 
-        // Cheap path: player is looking at the game, nothing to do.
-        if (focused && !AlertConfig.alertFocused) {
+        boolean away = !focused || afk;
+        if (!away && wasAway) onFocusGained(mc);
+        boolean justLeft = away && !wasAway;
+        wasAway = away;
+
+        // Cheap path: player is playing, nothing to do.
+        if (!away && !AlertConfig.alertFocused) {
             lastHealth = self.getHealth();
             primed = false;
             return;
@@ -170,7 +183,7 @@ public final class AlertHandler {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer self = mc.player;
         if (self == null) return;
-        if (!AlertConfig.alertFocused && mc.isWindowActive()) return;
+        if (!AlertConfig.alertFocused && !isAway(mc)) return;
         if (self.getUUID().equals(e.getSender())) return;
 
         String text = e.getMessage().getString();
@@ -186,13 +199,14 @@ public final class AlertHandler {
     public void onLogout(ClientPlayerNetworkEvent.LoggingOut e) {
         Minecraft mc = Minecraft.getInstance();
         resetState();
-        if (AlertConfig.enabled && AlertConfig.disconnect && !mc.isWindowActive()) {
+        if (AlertConfig.enabled && AlertConfig.disconnect && isAway(mc)) {
             fire(mc, Component.translatable("msg.taskbleep.disconnected"), true);
         }
     }
 
     @SubscribeEvent
     public void onLogin(ClientPlayerNetworkEvent.LoggingIn e) {
+        if (AlertConfig.soundChoice == SoundChoice.CUSTOM) CustomSounds.preload(AlertConfig.customSound);
         resetState();
         missed.clear();
         lastPlayerAlert.clear();
@@ -200,6 +214,30 @@ public final class AlertHandler {
     }
 
     // ------------------------------------------------------------------ logic
+
+    /** True when the window is not focused, or the player has been idle (AFK mode) for long enough. */
+    private boolean isAway(Minecraft mc) {
+        return !mc.isWindowActive() || afk;
+    }
+
+    /** Idle detection: any key held, mouse look, or an open screen counts as activity. */
+    private void trackActivity(Minecraft mc, LocalPlayer self, boolean focused, long now) {
+        if (!AlertConfig.afkMode || !focused) {
+            afk = false;
+            lastYaw = self.getYRot();
+            lastPitch = self.getXRot();
+            return;
+        }
+        net.minecraft.client.Options o = mc.options;
+        boolean active = mc.screen != null
+                || self.getYRot() != lastYaw || self.getXRot() != lastPitch
+                || o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown()
+                || o.keyJump.isDown() || o.keyShift.isDown() || o.keyAttack.isDown() || o.keyUse.isDown();
+        lastYaw = self.getYRot();
+        lastPitch = self.getXRot();
+        if (active) lastActivityMs = now;
+        afk = now - lastActivityMs >= AlertConfig.afkSeconds * 1000L;
+    }
 
     private void handleKeys(Minecraft mc) {
         while (ClientInit.OPEN_CONFIG.consumeClick()) {
@@ -434,7 +472,7 @@ public final class AlertHandler {
 
     /** Records the event for the summary and fires the effects (subject to cooldown). */
     private void alert(Minecraft mc, Component msg, boolean force) {
-        if (!mc.isWindowActive() && missed.size() < MAX_MISSED) {
+        if (isAway(mc) && missed.size() < MAX_MISSED) {
             missed.add(Component.literal("[" + LocalTime.now().format(TIME) + "] ")
                     .withStyle(ChatFormatting.GRAY).append(msg));
         }

@@ -7,6 +7,7 @@ Works on any server, needs nothing on the server side, gives no gameplay advanta
 ## Alerts
 - A new player comes within N blocks (radius 5-256, default 50) + **whitelist**
 - **Hostile mobs** (any `Enemy`: zombies, skeletons, creepers...) come within N blocks (radius 5-256, own setting, default 32)
+- You are **AFK** (idle for N seconds): alerts also work while the game is focused (can be turned off)
 - Your name / custom keywords appear in chat
 - Low health, damage taken, death
 - Inventory full, low food, low item durability
@@ -18,7 +19,7 @@ Drop `.ogg`, `.mp3` or `.wav` files into `.minecraft/taskbleep/` (the folder is 
 Press *Rescan folder*, then `Config -> Sound -> Sound = Custom file` and pick the file (no resource-pack reload needed; files are decoded and played by the mod itself, long files are cut to 60 s). MP3 decoding uses JLayer (LGPL), bundled in the jar.
 
 ## Settings
-`Mods -> Taskbleep -> Config` (tabs: General / Players / Mobs / Events / Whitelist / Sound),
+`Mods -> Taskbleep -> Config` (tabs: General / Sound / Players / Mobs / Events / Whitelist, tooltips on every option),
 or `/taskbleep config`, or bind a key in Controls (`Taskbleep` category).
 Forge has no Mod Menu (that is Fabric-only); this is the Forge equivalent.
 

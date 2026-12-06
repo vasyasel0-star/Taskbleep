@@ -16,9 +16,9 @@ public final class AlertConfig {
     public static final ForgeConfigSpec SPEC;
 
     // general
-    public static final ForgeConfigSpec.BooleanValue ENABLED, FLASH, SOUND, ALERT_FOCUSED, SUMMARY;
+    public static final ForgeConfigSpec.BooleanValue ENABLED, FLASH, SOUND, ALERT_FOCUSED, SUMMARY, AFK_MODE;
     public static final ForgeConfigSpec.EnumValue<SoundChoice> SOUND_TYPE;
-    public static final ForgeConfigSpec.IntValue VOLUME, COOLDOWN;
+    public static final ForgeConfigSpec.IntValue VOLUME, COOLDOWN, AFK_SECONDS;
     // players
     public static final ForgeConfigSpec.BooleanValue NEARBY, IGNORE_NPCS, IGNORE_SPEC, IGNORE_TEAM;
     public static final ForgeConfigSpec.IntValue RADIUS, SCAN_TICKS, PLAYER_CD;
@@ -45,6 +45,8 @@ public final class AlertConfig {
         VOLUME = b.comment("Alert volume in percent (still scaled by the master volume).").defineInRange("volume", 70, 0, 100);
         COOLDOWN = b.comment("Minimum seconds between two alerts (flash/sound).").defineInRange("cooldownSeconds", 3, 0, 120);
         ALERT_FOCUSED = b.comment("Also alert (sound + action bar) while the game window is focused.").define("alertWhenFocused", false);
+        AFK_MODE = b.comment("Treat the player as away (alert even though the game is focused) after being idle for afkSeconds.").define("afkMode", true);
+        AFK_SECONDS = b.comment("Idle seconds (no keys, no mouse look, no open screen) before AFK mode kicks in.").defineInRange("afkSeconds", 60, 5, 1800);
         SUMMARY = b.comment("Print a chat summary of missed alerts when you return to the game.").define("summaryOnReturn", true);
         CUSTOM_SOUND = b.comment("File name (without .ogg) from the <game dir>/taskbleep folder. Used when soundType = CUSTOM.")
                 .define("customSound", "");
@@ -98,6 +100,8 @@ public final class AlertConfig {
             lowFood = false, disconnect = true, death = true, durability = false;
     public static volatile int lowHealthThr = 6, durabilityLeft = 10;
     public static volatile String keywords = "";
+    public static volatile boolean afkMode = true;
+    public static volatile int afkSeconds = 60;
     public static volatile String customSound = "";
     public static volatile boolean mobs = true;
     public static volatile int mobRadius = 32, mobCdSec = 30;
@@ -115,6 +119,8 @@ public final class AlertConfig {
         soundVolume = VOLUME.get();
         cooldownSec = COOLDOWN.get();
         customSound = CUSTOM_SOUND.get();
+        afkMode = AFK_MODE.get();
+        afkSeconds = AFK_SECONDS.get();
 
         mobs = MOBS.get();
         mobRadius = MOB_RADIUS.get();
