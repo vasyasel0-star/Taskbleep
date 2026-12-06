@@ -90,14 +90,14 @@ jobs:
           if [ "${{ matrix.target }}" = "forge-1.16.5" ]; then
             JAR=$(find ~/.gradle -name "*forge-1.16.5*mapped*.jar" | head -n 1)
             echo "JAR=$JAR"
-            jar tf "$JAR" | grep -E "net/minecraft/(Chat|util/text|client/settings|client/KeyMapping|client/gui/screen)" | head -n 25
+            jar tf "$JAR" | grep -iE "Key(Mapping|Binding)\.class|ChatFormatting\.class|TextFormatting\.class|Screens/Screen\.class|Screen\.class" || true
           else
-            VER="${{ matrix.target }}"
-            VER="${VER#neoforge-}"
-            JAR=$(find ~/.gradle -name "*neoforge*$VER*.jar" -o -name "*$VER*joined*.jar" -o -name "*minecraft*$VER*.jar" | grep -v sources | head -n 1)
+            JAR=$(find "${{ matrix.target }}/build" ~/.gradle/caches/modules-2 -name "*minecraft*26.*.jar" -o -name "*client*extra*.jar" -o -name "*joined*.jar" | grep -E "26\.(2|3)" | grep -v sources | head -n 1)
             echo "JAR=$JAR"
-            javap -cp "$JAR" net.minecraft.client.Minecraft | grep -iE "screen|gui" | head -n 20
-            javap -cp "$JAR" net.minecraft.client.gui.Gui | grep -iE "chat|overlay|message" | head -n 20
+            if [ -n "$JAR" ]; then
+              javap -cp "$JAR" net.minecraft.client.Minecraft | grep -iE "screen|gui" || true
+              javap -cp "$JAR" net.minecraft.client.gui.Gui | grep -iE "chat|overlay|message" || true
+            fi
           fi
 
       - uses: actions/upload-artifact@v4
