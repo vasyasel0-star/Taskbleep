@@ -52,14 +52,14 @@ public interface McBridge {
     void actionBar(Minecraft mc, Component c);
 
     default void flashWindow(Minecraft mc) {
-        org.lwjgl.glfw.GLFW.glfwRequestWindowAttention(windowHandle(mc));
+        McCompat.flashWindow(windowHandle(mc));
     }
 
     default boolean hasScreen(Minecraft mc) {
-        return mc.screen != null;
+        return McCompat.hasScreen(mc);
     }
 
     default void openConfig(Minecraft mc) {
-        mc.setScreen(createConfigScreen(mc.screen));
+        McCompat.openScreen(mc, this);
     }
 }

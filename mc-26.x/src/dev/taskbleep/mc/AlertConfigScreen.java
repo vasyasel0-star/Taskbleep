@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -241,7 +240,7 @@ public class AlertConfigScreen extends Screen {
 
         button(0, "gui.taskbleep.open_folder", b -> {
             SoundFolder.ensureFolder();
-            Util.getPlatform().openFile(SoundFolder.dir().toFile());
+            McCompat.openFolder(SoundFolder.dir().toFile());
         });
         button(1, "gui.taskbleep.reload_sounds", b -> {
             SoundFolder.rescan();
