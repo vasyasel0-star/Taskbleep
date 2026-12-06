@@ -54,4 +54,12 @@ public interface McBridge {
     default void flashWindow(Minecraft mc) {
         org.lwjgl.glfw.GLFW.glfwRequestWindowAttention(windowHandle(mc));
     }
+
+    default boolean hasScreen(Minecraft mc) {
+        return mc.screen != null;
+    }
+
+    default void openConfig(Minecraft mc) {
+        mc.setScreen(createConfigScreen(mc.screen));
+    }
 }

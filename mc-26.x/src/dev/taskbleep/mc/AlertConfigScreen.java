@@ -411,7 +411,7 @@ public class AlertConfigScreen extends Screen {
     @Override
     public void onClose() {
         AlertConfig.save();
-        if (this.minecraft != null) this.minecraft.setScreen(parent);
+        if (this.minecraft != null) this.minecraft.setScreenAndShow(parent);
     }
 
     private static final class IntSlider extends AbstractSliderButton {

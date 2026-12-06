@@ -225,7 +225,7 @@ public final class AlertHandler {
             return;
         }
         Options o = mc.options;
-        boolean active = mc.screen != null
+        boolean active = bridge.hasScreen(mc)
                 || yr != lastYaw || xr != lastPitch
                 || o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown()
                 || o.keyJump.isDown() || o.keyShift.isDown() || o.keyAttack.isDown() || o.keyUse.isDown();
@@ -245,7 +245,7 @@ public final class AlertHandler {
         }
         if (openConfigRequested) {
             openConfigRequested = false;
-            mc.setScreen(bridge.createConfigScreen(mc.screen));
+            bridge.openConfig(mc);
         }
     }
 

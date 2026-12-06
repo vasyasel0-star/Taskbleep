@@ -84,14 +84,6 @@ jobs:
         run: gradle build --no-daemon --stacktrace
         working-directory: ${{ matrix.target }}
 
-      - name: Diagnose API if failed
-        if: failure() && (matrix.target == 'neoforge-26.2' || matrix.target == 'neoforge-26.3')
-        run: |
-          JAR=$(find "${{ matrix.target }}/build" -name "minecraft-patched-*.jar" | head -n 1)
-          echo "JAR=$JAR"
-          javap -cp "$JAR" net.minecraft.client.Minecraft | grep -E "Screen|screen" || true
-          javap -cp "$JAR" net.minecraft.client.gui.Gui | grep -iE "chat|overlay|message|get" || true
-
       - uses: actions/upload-artifact@v4
         with:
           name: taskbleep-${{ matrix.target }}
