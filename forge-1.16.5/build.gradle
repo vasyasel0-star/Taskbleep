@@ -8,7 +8,7 @@ version = '1.1.0'
 base { archivesName = 'taskbleep-forge-1.16.5' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 
-sourceSets.main.java.srcDirs 'src/main/java', '../core/src', '../mc-lwjgl3/src', '../mc-1.16.5/src'
+sourceSets.main.java.srcDirs 'src/main/java', '../core/src'
 sourceSets.main.resources.srcDir '../shared-resources'
 
 minecraft {

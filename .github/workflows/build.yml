@@ -85,20 +85,12 @@ jobs:
         working-directory: ${{ matrix.target }}
 
       - name: Diagnose API if failed
-        if: failure() && (matrix.target == 'forge-1.16.5' || matrix.target == 'neoforge-26.2' || matrix.target == 'neoforge-26.3')
+        if: failure() && (matrix.target == 'neoforge-26.2' || matrix.target == 'neoforge-26.3')
         run: |
-          if [ "${{ matrix.target }}" = "forge-1.16.5" ]; then
-            JAR=$(find ~/.gradle -name "*forge-1.16.5*mapped*.jar" | head -n 1)
-            echo "JAR=$JAR"
-            jar tf "$JAR" | grep -iE "Key(Mapping|Binding)\.class|ChatFormatting\.class|TextFormatting\.class|Screens/Screen\.class|Screen\.class" || true
-          else
-            JAR=$(find "${{ matrix.target }}/build" ~/.gradle/caches/modules-2 -name "*minecraft*26.*.jar" -o -name "*client*extra*.jar" -o -name "*joined*.jar" | grep -E "26\.(2|3)" | grep -v sources | head -n 1)
-            echo "JAR=$JAR"
-            if [ -n "$JAR" ]; then
-              javap -cp "$JAR" net.minecraft.client.Minecraft | grep -iE "screen|gui" || true
-              javap -cp "$JAR" net.minecraft.client.gui.Gui | grep -iE "chat|overlay|message" || true
-            fi
-          fi
+          JAR=$(find "${{ matrix.target }}/build" -name "minecraft-patched-*.jar" | head -n 1)
+          echo "JAR=$JAR"
+          javap -cp "$JAR" net.minecraft.client.Minecraft | grep -E "Screen|screen" || true
+          javap -cp "$JAR" net.minecraft.client.gui.Gui | grep -iE "chat|overlay|message|get" || true
 
       - uses: actions/upload-artifact@v4
         with:
