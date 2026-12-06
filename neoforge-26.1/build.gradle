@@ -25,27 +25,13 @@ neoForge {
     }
 }
 
-repositories {
-    mavenCentral {
-        content { includeGroup 'javazoom' }
-    }
-}
-
-configurations {
-    embed
-    implementation.extendsFrom embed
-    additionalRuntimeClasspath.extendsFrom embed
-}
-
 dependencies {
-    embed 'javazoom:jlayer:1.0.1'
+    implementation files('../core/libs/jlayer-1.0.1.jar')
 }
 
 tasks.named('jar', Jar).configure {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from {
-        configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }
-    } {
+    from(zipTree('../core/libs/jlayer-1.0.1.jar')) {
         exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
     }
 }

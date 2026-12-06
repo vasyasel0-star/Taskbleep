@@ -23,23 +23,16 @@ minecraft {
     runs { client { workingDirectory project.file('run') } }
 }
 
-configurations {
-    embed
-    implementation.extendsFrom embed
-}
-
 dependencies {
     minecraft 'net.minecraftforge:forge:1.16.5-36.2.42'
-    embed 'javazoom:jlayer:1.0.1'
+    implementation files('../core/libs/jlayer-1.0.1.jar')
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from {
-        configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }
-    } {
+    from(zipTree('../core/libs/jlayer-1.0.1.jar')) {
         exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
     }
 }
