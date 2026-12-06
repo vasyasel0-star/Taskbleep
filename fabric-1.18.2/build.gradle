@@ -1,0 +1,26 @@
+plugins {
+    id 'fabric-loom' version '1.7-SNAPSHOT'
+}
+
+version = '1.1.0'
+group = 'dev.taskbleep'
+base { archivesName = 'taskbleep-fabric-1.18.2' }
+
+sourceSets.main.java.srcDirs 'src/main/java', '../core/src', '../mc-lwjgl3/src', '../mc-1.18.2/src'
+sourceSets.main.resources.srcDirs 'src/main/resources', '../shared-resources'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.18.2'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.5'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.77.0+1.18.2'
+    implementation 'javazoom:jlayer:1.0.1'
+    include 'javazoom:jlayer:1.0.1'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

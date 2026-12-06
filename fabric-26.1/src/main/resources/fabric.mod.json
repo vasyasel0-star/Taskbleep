@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "taskbleep",
+  "version": "1.1.0",
+  "name": "Taskbleep",
+  "description": "Taskbleep flashes your taskbar icon and bleeps when something important happens while Minecraft is minimized: a player comes near, someone mentions you, low health, full inventory, disconnect and more. Client-side only.",
+  "authors": ["STX-MODS"],
+  "license": "MIT",
+  "icon": "logo.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.taskbleep.fabric.TaskbleepFabric"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18",
+    "minecraft": "26.1",
+    "fabric-api": "*",
+    "java": ">=25"
+  }
+}

@@ -1,0 +1,49 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+', changing: true
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+
+group = 'dev.taskbleep'
+version = '1.1.0'
+archivesBaseName = 'taskbleep-forge-1.16.5'
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+sourceSets.main.java.srcDirs 'src/main/java', '../core/src', '../mc-lwjgl3/src', '../mc-1.16.5/src'
+sourceSets.main.resources.srcDirs 'src/main/resources', '../shared-resources'
+
+minecraft {
+    mappings channel: 'official', version: '1.16.5'
+    runs { client { workingDirectory project.file('run') } }
+}
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    embed
+    implementation.extendsFrom embed
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.16.5-36.2.42'
+    embed 'javazoom:jlayer:1.0.1'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }
+    } {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
+}
+jar.finalizedBy('reobfJar')

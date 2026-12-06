@@ -1,0 +1,51 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.72'
+}
+
+group = 'dev.taskbleep'
+version = '1.1.0'
+base { archivesName = 'taskbleep-neoforge-1.21.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets.main.java.srcDirs 'src/main/java', '../core/src', '../mc-lwjgl3/src', '../mc-1.21.1/src'
+sourceSets.main.resources.srcDirs 'src/main/resources', '../shared-resources'
+
+neoForge {
+    version = '21.1.84'
+    runs {
+        client {
+            client()
+        }
+    }
+    mods {
+        taskbleep {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    embed
+    implementation.extendsFrom embed
+    additionalRuntimeClasspath.extendsFrom embed
+}
+
+dependencies {
+    embed 'javazoom:jlayer:1.0.1'
+}
+
+tasks.named('jar', Jar).configure {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }
+    } {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
