@@ -2,30 +2,26 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
 }
 
-version = '1.1.0'
-group = 'dev.taskbleep'
-base { archivesName = 'taskbleep-fabric-26.3' }
+version = '1.4.0'
+group = 'dogear'
+base { archivesName = 'dogear-fabric-26.3' }
 
-sourceSets.main.java.srcDirs '../fabric-26.x/src', '../core/src', '../mc-lwjgl3/src', '../fabric-modmenu/src', '../fabric-modmenu/stub', '../mc-26.x/src'
-sourceSets.main.resources.srcDir '../shared-resources'
+sourceSets.main.java.srcDirs '../core/src', '../mc-26.3/src'
+sourceSets.main.resources.srcDir '../mc-26.3/resources'
+
+repositories {
+    maven { url = 'https://libraries.minecraft.net' }
+    maven { url = 'https://maven.terraformersmc.com/' }
+    mavenCentral()
+}
 
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
     implementation 'net.fabricmc:fabric-loader:0.18.4'
     implementation 'net.fabricmc.fabric-api:fabric-api:0.160.4+26.3'
-    implementation files('../core/libs/jlayer-1.0.1.jar')
-}
-
-tasks.named('jar', Jar).configure {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from(zipTree('../core/libs/jlayer-1.0.1.jar')) {
-        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
-    }
+    // кнопка настроек в Mod Menu (нужен только для компиляции)
+    compileOnly 'com.terraformersmc:modmenu:21.0.0-beta.1'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
-tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
-
-// compile-time Mod Menu API stubs must not ship in the jar (real Mod Menu provides them at runtime)
-tasks.named('jar') { exclude 'com/terraformersmc/**' }

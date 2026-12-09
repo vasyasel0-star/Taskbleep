@@ -1,72 +1,38 @@
-# Taskbleep
+# Dogear — блокнот для Minecraft (Forge 1.20.1, только клиент)
 
-Available for **Forge, Fabric and NeoForge**:
+## Сборка jar через GitHub
+1. Создай репозиторий и залей всё содержимое этой папки (вместе с `.github`).
+2. Вкладка Actions → build → Run workflow (или запустится сам после загрузки).
+3. Готовый jar лежит в Artifacts: `dogear-forge-1.20.1`.
 
-| Loader   | Minecraft versions                          |
-|----------|---------------------------------------------|
-| Forge    | 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1      |
-| Fabric   | 1.18.2, 1.19.2, 1.20.1, 1.21.1, 26.1, 26.2, 26.3 |
-| NeoForge | 1.21.1, 26.1, 26.2, 26.3                    |
+## Управление
+- N — открыть книжку (или значок справа сверху в меню паузы)
+- H — скрыть/показать виджеты
+- B — записать координаты
+- J — быстрая заметка: маленькое поле, написал, Enter — готово (в блокнот «Быстрые заметки»)
+- V — отметить следующий пункт на закреплённом виджете, Shift+V — снять (книжку открывать не нужно)
+- лупа в шапке книжки — поиск по всем блокнотам (этого мира и общим)
+- кнопка с ползунками в шапке (или «Настройки» в списке модов) — настройки: тема, цвет обложки, размер шрифта, прозрачность, звуки, анимация, журнал мира
+- «?» в шапке книжки — ещё раз пройти все подсказки для новичков (их 14)
+- 8 тем: Кожаный, Заметки, Графит, Чертёж, Пергамент, Терминал, Пастель, Обсидиан (Заметки, Графит, Терминал и Обсидиан — плоские, без обложки)
+- наведи на пункт или на блокнот в списке: значок копирования. Пункт или весь блокнот целиком уходит в буфер обмена
+- «Журнал мира» — блокнот, который мод ведёт сам для каждого мира: найденные структуры (деревни, крепости, храмы и т.д., только в одиночной игре) и место каждой смерти. Отключается в настройках
+- Enter — новый пункт, Tab / Shift+Tab — подпункт, Ctrl+V — вставить
+- ПКМ по пункту, блокноту или виджету — меню
+- Ctrl + колесо — размер книжки или виджета
+- «На экран» — закрепить блокнот виджетом
+- Цели по предметам: возьми предмет в руку, ПКМ по пункту — «Цель: предмет в руке» (или впиши `@iron_ingot 64`). Счётчик сам считает инвентарь и отмечает пункт, когда цель собрана
 
-Fabric needs **Fabric API**; **Mod Menu** is optional (adds the *Configure* button).
+Все клавиши меняются в настройках управления игры. Язык: русский и английский.
 
-Client-side mod. When Minecraft is minimized / alt-tabbed it **flashes the taskbar icon**
-(dock bounce on macOS) and plays a **sound** when something important happens.
-Works on any server, needs nothing on the server side, gives no gameplay advantage.
+## Где лежат заметки
+- одиночный мир: `saves/<мир>/dogear/notes.json`
+- сервер: `config/dogear/servers/<адрес>.json`
+- общие: `config/dogear/global.json`
+- настройки: `config/dogear/settings.json`
 
-## Alerts
-- A new player comes within N blocks (radius 5-256, default 50) + **whitelist**
-- **Hostile mobs** (any `Enemy`: zombies, skeletons, creepers...) come within N blocks (radius 5-256, own setting, default 32)
-- You are **AFK** (idle for N seconds): alerts also work while the game is focused (can be turned off)
-- Your name / custom keywords appear in chat
-- Low health, damage taken, death
-- Inventory full, low food, low item durability
-- Disconnect / kick
-- When you return, a chat summary lists everything you missed
+## Порт на другую версию
+См. PORTING.md.
 
-## Custom sound
-Drop `.ogg`, `.mp3` or `.wav` files into `.minecraft/taskbleep/` (the folder is created on first launch).
-Press *Rescan folder*, then `Config -> Sound -> Sound = Custom file` and pick the file (no resource-pack reload needed; files are decoded and played by the mod itself, long files are cut to 60 s). MP3 decoding uses JLayer (LGPL), bundled in the jar.
-
-## Settings
-`Mods -> Taskbleep -> Config` (tabs: General / Sound / Players / Mobs / Events / Whitelist, tooltips on every option),
-or `/taskbleep config`, or bind a key in Controls (`Taskbleep` category).
-On Fabric the *Config* button in the mod list comes from [Mod Menu](https://modrinth.com/mod/modmenu) (optional);
-without it use the command or the key.
-
-## Commands (client-side)
-```
-/taskbleep test                     alert in 5 s (minimize the game to see it)
-/taskbleep toggle
-/taskbleep config
-/taskbleep whitelist add <name>
-/taskbleep whitelist remove <name>
-/taskbleep whitelist list
-/taskbleep whitelist nearby         whitelist everyone in range right now
-/taskbleep whitelist clear
-```
-
-## Performance
-- Focused window: one float copy per tick, nothing else.
-- Unfocused: health/death O(1) per tick; player/inventory/durability scans once per
-  `scanIntervalTicks` (default 20 = once a second, configurable up to 5 s).
-- No packets, no rendering. (Fabric 1.18.2 / 1.19.2 use one tiny mixin; every other version has none.)
-
-## Build
-Every loader/version is its own Gradle project (`forge-1.20.1`, `fabric-1.21.1`, `neoforge-26.2`, ...).
-Needed JDK / Gradle per target are listed in `.github/workflows/build.yml`
-(JDK 17 for 1.18-1.20, 21 for 1.21, 25 for 26.x; Forge 1.12.2 / 1.16.5 also need JDK 8).
-
-```
-cd fabric-1.21.1
-gradle build          # jar in build/libs/
-```
-
-GitHub: push the repo, open **Actions -> Build Taskbleep**, download `taskbleep-all-jars`
-(all versions) or a single `taskbleep-<loader>-<version>` artifact.
-
-Release: `git tag v1.1.0 && git push --tags` -> after all builds pass, every jar is attached to a GitHub Release.
-
-## Notes
-The client only knows players the server sends it (about your view distance, ~64 blocks
-by default), so a radius above that only works where the server tracks players farther away.
+## Автор
+stx-mods

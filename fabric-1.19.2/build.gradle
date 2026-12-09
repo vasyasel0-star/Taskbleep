@@ -2,31 +2,19 @@ plugins {
     id 'fabric-loom' version '1.7-SNAPSHOT'
 }
 
-version = '1.1.0'
-group = 'dev.taskbleep'
-base { archivesName = 'taskbleep-fabric-1.19.2' }
+version = '1.4.0'
+group = 'dogear'
+base { archivesName = 'dogear-fabric-1.19.2' }
 
-sourceSets.main.java.srcDirs 'src/main/java', '../core/src', '../mc-lwjgl3/src', '../fabric-modmenu/src', '../fabric-modmenu/stub', '../mc-1.19.2/src'
-sourceSets.main.resources.srcDir '../shared-resources'
-
-repositories {
-    maven { url = 'https://libraries.minecraft.net/' }
-    maven { url = 'https://maven.fabricmc.net/' }
-    mavenCentral()
-}
+sourceSets.main.java.srcDirs '../core/src', '../mc-1.19.2/src'
+sourceSets.main.resources.srcDir '../mc-1.19.2/resources'
 
 dependencies {
     minecraft 'com.mojang:minecraft:1.19.2'
     mappings loom.officialMojangMappings()
     modImplementation 'net.fabricmc:fabric-loader:0.16.5'
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.77.0+1.19.2'
-    implementation 'javazoom:jlayer:1.0.1'
-    include 'javazoom:jlayer:1.0.1'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
-tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
-
-// compile-time Mod Menu API stubs must not ship in the jar (real Mod Menu provides them at runtime)
-tasks.named('jar') { exclude 'com/terraformersmc/**' }

@@ -1,0 +1,35 @@
+plugins {
+    id 'java-library'
+    id 'net.minecraftforge.gradle' version '[7.0.40,8)'
+}
+
+group = 'dogear'
+version = '1.4.0'
+base { archivesName = 'dogear-forge-26.3' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// общее ядро и код Minecraft лежат вне проекта версии
+sourceSets.main.java.srcDirs '../core/src', '../mc-26.3/src'
+sourceSets.main.resources.srcDir '../mc-26.3/resources'
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+minecraft {
+    runs {
+        client {
+            workingDir.set(file('run'))
+        }
+    }
+}
+
+dependencies {
+    // 26.x без обфускации: маппинги и reobf не нужны
+    implementation minecraft.dependency('net.minecraftforge:forge:26.3-66.1.0')
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

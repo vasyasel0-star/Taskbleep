@@ -3,13 +3,13 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
-group = 'dev.taskbleep'
-version = '1.1.0'
-base { archivesName = 'taskbleep-neoforge-26.3' }
+group = 'dogear'
+version = '1.4.0'
+base { archivesName = 'dogear-neoforge-26.3' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-sourceSets.main.java.srcDirs '../neoforge-26.x/src', '../core/src', '../mc-lwjgl3/src', '../mc-26.x/src'
-sourceSets.main.resources.srcDir '../shared-resources'
+sourceSets.main.java.srcDirs '../core/src', '../mc-26.3/src'
+sourceSets.main.resources.srcDir '../mc-26.3/resources'
 
 neoForge {
     version = '26.3.0.76'
@@ -19,22 +19,10 @@ neoForge {
         }
     }
     mods {
-        taskbleep {
+        dogear {
             sourceSet sourceSets.main
         }
     }
 }
 
-dependencies {
-    implementation files('../core/libs/jlayer-1.0.1.jar')
-}
-
-tasks.named('jar', Jar).configure {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from(zipTree('../core/libs/jlayer-1.0.1.jar')) {
-        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
-    }
-}
-
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
-tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
