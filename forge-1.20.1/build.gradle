@@ -1,25 +1,40 @@
 plugins {
     id 'java'
-    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-group = 'dogear'
-version = '1.4.0'
-base { archivesName = 'dogear-forge-1.20.1' }
+group = 'dev.taskbleep'
+version = '1.1.0'
+base { archivesName = 'taskbleep-forge-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-// общее ядро лежит вне проекта версии
-sourceSets.main.java.srcDirs '../core/src', '../mc-1.20.1/src'
-sourceSets.main.resources.srcDir '../mc-1.20.1/resources'
+sourceSets.main.java.srcDirs '../forge-1.19-1.20/src', '../core/src', '../mc-lwjgl3/src', '../mc-1.20.1/src'
+sourceSets.main.resources.srcDir '../shared-resources'
 
 minecraft {
     mappings channel: 'official', version: '1.20.1'
     runs { client { workingDirectory project.file('run') } }
 }
 
+configurations {
+    embed
+    implementation.extendsFrom embed
+}
+
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+    embed 'javazoom:jlayer:1.0.1'
+}
+
+tasks.named('jar', Jar).configure {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }
+    } {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
+    finalizedBy 'reobfJar'
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
-tasks.named('jar') { finalizedBy 'reobfJar' }
+tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }

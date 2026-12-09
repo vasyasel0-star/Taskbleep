@@ -1,17 +1,24 @@
 {
   "schemaVersion": 1,
-  "id": "dogear",
-  "version": "1.4.0",
-  "authors": ["stx-mods"],
+  "id": "taskbleep",
+  "version": "1.1.0",
+  "name": "Taskbleep",
+  "description": "Taskbleep flashes your taskbar icon and bleeps when something important happens while Minecraft is minimized: a player comes near, someone mentions you, low health, full inventory, disconnect and more. Client-side only.",
+  "authors": ["STX-MODS"],
+  "license": "MIT",
   "icon": "logo.png",
-  "name": "Dogear",
-  "description": "Notebook with checklists, item goals, quick notes, search, bookmarks, drafts and on-screen widgets.",
-  "license": "All Rights Reserved",
   "environment": "client",
   "entrypoints": {
-    "client": ["dogear.fabric.DogearFabric"],
-    "modmenu": ["dogear.fabric.DogearModMenu"]
+    "client": ["dev.taskbleep.fabric.TaskbleepFabric"],
+    "modmenu": ["dev.taskbleep.fabric.ModMenuIntegration"]
   },
-  "suggests": { "modmenu": "*" },
-  "depends": { "fabricloader": ">=0.18", "minecraft": "26.2", "fabric-api": "*", "java": ">=25" }
+  "suggests": {
+    "modmenu": "*"
+  },
+  "depends": {
+    "fabricloader": ">=0.18",
+    "minecraft": "26.2",
+    "fabric-api": "*",
+    "java": ">=25"
+  }
 }

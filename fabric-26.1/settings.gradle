@@ -2,7 +2,6 @@ pluginManagement {
     repositories {
         maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
-        mavenCentral()
     }
 }
-rootProject.name = 'dogear'
+rootProject.name = 'taskbleep-fabric-26.1'
